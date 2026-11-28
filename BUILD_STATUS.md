@@ -2,6 +2,12 @@
 
 23 November 2026 · Orders, stock holds, promotions and purchasing
 
+## Cloud and Windows follow-up — 28 November 2026
+
+The corrected [cloud-server CI run](https://github.com/iredox10/nigerian-retail-pos/actions/runs/46140972640), source `f201bc7`, passed **all 20 real-HTTP/PostgreSQL/security/configuration cases with no failures, errors or skips**, including the portable arithmetic source. Email uses only the test mailbox. The initial CI attempt failed before tests because the runner misparsed a single-quoted Docker health command; double quotes corrected container setup. No actual provider delivery or hosted upgrade is claimed by this CI result.
+
+[Windows acceptance](https://github.com/iredox10/nigerian-retail-pos/actions/runs/46140797354), source `b07067f`, passed its shared/protocol/core/private-file checks and rebuilt MSI/EXE/application outputs. This validates installer generation, not actual Windows installation or physical peripherals. [Retained summary](artifacts/cloud-acceptance/cloud-windows-ci-20261128.json).
+
 ## Scheduled operational evidence — 28 November 2026
 
 Read-only verification confirmed successful GitHub scheduled readiness runs on 27/28 November and completed automatic Heroku database backups on 26, 27 and 28 November. The daily schedule is still 02:00 Africa/Lagos. [Actual execution metadata](artifacts/cloud-acceptance/scheduled-operations-20261128.json) contains no signed download URL or merchant contents. Sustained 15-minute monitoring cadence, external alert delivery and replacement-machine recovery remain unverified.

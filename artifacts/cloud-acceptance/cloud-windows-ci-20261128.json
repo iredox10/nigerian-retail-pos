@@ -1,0 +1,16 @@
+{
+  "source": "f201bc7",
+  "cloudServerRun": "https://github.com/iredox10/nigerian-retail-pos/actions/runs/46140972640",
+  "cloudServerTests": 20,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "database": "disposable PostgreSQL 17 service in GitHub CI",
+  "realHttp": true,
+  "testMailboxOnly": true,
+  "realProviderEmailSent": false,
+  "windowsSource": "b07067f",
+  "windowsRun": "https://github.com/iredox10/nigerian-retail-pos/actions/runs/46140797354",
+  "windowsInstallerBuildPassed": true,
+  "physicalWindowsInstallVerified": false
+}
