@@ -27,7 +27,16 @@ class ImageUpload private constructor(private val content: ByteArray) {
     companion object {
         fun fromFile(path: Path):ImageUpload {
             require(Files.isRegularFile(path) && Files.size(path) in 1..8_388_608) {"Choose a PNG or JPEG up to 8 MB."}
-            return Files.newInputStream(path).use {fromBytes(it.readNBytes(8_388_609))}
+            return Files.newInputStream(path).use { input ->
+                val output = ByteArrayOutputStream(); val buffer = ByteArray(8192)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    require(count > 0 && output.size() + count <= 8_388_608) { "Choose a PNG or JPEG up to 8 MB." }
+                    output.write(buffer, 0, count)
+                }
+                fromBytes(output.toByteArray())
+            }
         }
         fun fromBytes(bytes: ByteArray): ImageUpload {
             require(bytes.size in 1..8_388_608) {"Choose a PNG or JPEG up to 8 MB."}

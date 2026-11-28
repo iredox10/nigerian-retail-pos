@@ -34,7 +34,7 @@ class AndroidReceiptDocumentTest {
             try {loadAndroidReceipt(repo,other.id,sale.id);fail("Cross-shop receipt accepted")}catch(_:IllegalArgumentException){}
             val context=ApplicationProvider.getApplicationContext<android.content.Context>()
             val pdf=writeAndroidReceiptPdf(context,source)
-            try {assertTrue(pdf.length()>0);assertEquals("%PDF-",pdf.inputStream().use {String(it.readNBytes(5))})
+            try {assertTrue(pdf.length()>0);assertEquals("%PDF-",pdf.inputStream().use {ByteArray(5).also { header -> java.io.DataInputStream(it).readFully(header) }.toString(Charsets.US_ASCII)})
                 ParcelFileDescriptor.open(pdf,ParcelFileDescriptor.MODE_READ_ONLY).use {fd->PdfRenderer(fd).use {renderer->assertTrue(renderer.pageCount>1)}}
             } finally {pdf.delete()}
         }

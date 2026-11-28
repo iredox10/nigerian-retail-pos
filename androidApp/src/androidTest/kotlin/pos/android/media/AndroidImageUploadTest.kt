@@ -44,6 +44,14 @@ class AndroidImageUploadTest {
         val source=Bitmap.createBitmap(1600,800,Bitmap.Config.ARGB_8888).apply {eraseColor(Color.CYAN)}
         val bytes=ByteArrayOutputStream().also {source.compress(Bitmap.CompressFormat.PNG,100,it)}.toByteArray();source.recycle()
         val upload=ImageUpload.fromBytes(bytes);val copy=upload.bytes;copy.fill(0)
+        val context=androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val file=java.io.File.createTempFile("native-image-", ".png", context.cacheDir)
+        try {
+            file.writeBytes(bytes)
+            assertArrayEquals(upload.bytes, ImageUpload.fromFile(file.toPath()).bytes)
+            java.io.RandomAccessFile(file, "rw").use { it.setLength(8_388_609) }
+            assertThrows(IllegalArgumentException::class.java) { ImageUpload.fromFile(file.toPath()) }
+        } finally { file.delete() }
         validateStoredImage(upload.bytes)
         val normalized=requireNotNull(BitmapFactory.decodeByteArray(upload.bytes,0,upload.bytes.size))
         assertEquals(768,normalized.width);assertEquals(384,normalized.height);normalized.recycle()
