@@ -1159,8 +1159,11 @@ class PosRepository(path: String = File(System.getProperty("user.home"), ".niger
         require(snapshot.tables.keys.all { it in snapshotTableOrder }) { "Backup contains an unsupported record table." }
         val tenant=Tenant(id(),newName.trim())
         // Validate the complete payload before creating even the tenant row.
+        val schemas=snapshotTableOrder.associateWith { table ->
+            query("PRAGMA table_info($table)") { Triple(it.getString("name"),it.getString("type"),it.getInt("notnull")==1) }.associateBy { it.first }
+        }
         snapshotTableOrder.forEach { table ->
-            val schema=query("PRAGMA table_info($table)") { Triple(it.getString("name"),it.getString("type"),it.getInt("notnull")==1) }.associateBy { it.first }
+            val schema=schemas.getValue(table)
             snapshot.tables[table].orEmpty().forEach { row ->
                 require(row.keys.all { it in schema.keys }) { "Backup contains an unsupported column in $table." }
                 require(row["tenant_id"]==snapshot.tenant.id) { "Backup contains records from another shop." }
@@ -1194,7 +1197,15 @@ class PosRepository(path: String = File(System.getProperty("user.home"), ".niger
                     if("unit_price_minor" !in data) data["unit_price_minor"]=data["price_minor"]
                 }
                 val columns=data.keys.toList()
-                execute("INSERT INTO $table (${columns.joinToString(",")}) VALUES(${columns.joinToString(",") { "?" }})",*columns.map { data[it] }.toTypedArray())
+                // Older SQLite checks typeof() before converting bound text to column affinity.
+                val values=columns.map { column -> data[column]?.let { value ->
+                    when(schemas.getValue(table).getValue(column).second) {
+                        "INTEGER" -> value.toLong()
+                        "REAL" -> value.toDouble()
+                        else -> value
+                    }
+                } }
+                execute("INSERT INTO $table (${columns.joinToString(",")}) VALUES(${columns.joinToString(",") { "?" }})",*values.toTypedArray())
             }
         }
         // Reconstruct domain records to enforce cross-field invariants as well as SQL constraints.

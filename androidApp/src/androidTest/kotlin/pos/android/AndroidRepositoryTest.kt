@@ -36,7 +36,7 @@ class AndroidRepositoryTest {
         var tenant="";var item="";var customer=""
         PosRepository(dir.resolve("pos.db").path).use {repo ->
             tenant=repo.createTenant("Android shop").id
-            val product=repo.addProduct(tenant,"Soap","piece",12345,10.0);item=product.id
+            val product=repo.addProduct(tenant,"Soap","piece",12345,10.0,barcode="001234567890");item=product.id
             customer=repo.addCustomer(tenant,"Ada").id
             val shift=repo.openCashShift(tenant,100000)
             val sale=repo.checkout(tenant,listOf(CartLine(product,2)),20000,customer,"cash-credit",cashGivenMinor=20000)
@@ -59,6 +59,8 @@ class AndroidRepositoryTest {
             val restored=repo.restoreTenantSnapshot(decoded,"Recovered")
             assertEquals(4690L,repo.customers(restored.id).single().balanceMinor)
             assertEquals(3000L,repo.customerAdvanceBalance(restored.id,customer))
+            assertEquals("001234567890",repo.products(restored.id).single().barcode)
+            assertEquals("integer",repo.featureQuery("SELECT typeof(amount_minor) AS kind FROM customer_advance_events WHERE tenant_id=?",restored.id) {it.getString("kind")}.single())
             assertArrayEquals(image.bytes,repo.imageBytes(restored.id,image.assetId))
         }
         PosRepository(dir.resolve("pos.db").path).use {repo ->
