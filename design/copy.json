@@ -39,6 +39,8 @@
     "undo": "Undo",
     "hold": "Put sale aside",
     "savedSales": "Saved sales ({count})",
+    "removeHeld": "Remove unfinished sale",
+    "removeHeldReview": "Remove this unfinished sale?",
     "emptyTitle": "No items yet",
     "emptyHint": "Choose an item on the left to start this sale",
     "total": "Total",
@@ -196,7 +198,9 @@
     "supplierInvoices": "Supplier invoices and evidence",
     "buyingRules": "Manage buying rules",
     "manageStaff": "Manage staff account",
-    "securityHistory": "Security history"
+    "securityHistory": "Security history",
+    "reviewReportPdf": "Review report PDF",
+    "saveReportPdf": "Choose document and save PDF"
   },
   "cloudConnection": {
     "title": "Connected devices",
