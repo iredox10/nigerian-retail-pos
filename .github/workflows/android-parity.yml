@@ -38,6 +38,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Verify bounded offline navigation
+        run: python3 -m unittest discover -s androidApp/qa -p 'test_*.py'
       - name: Verify portable reports and build isolated native QA
         run: >-
           ./gradlew --no-daemon -PandroidAcceptance=true --max-workers=2

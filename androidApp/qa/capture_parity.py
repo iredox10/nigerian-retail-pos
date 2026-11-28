@@ -43,16 +43,30 @@ def hide_keyboard():
         own_foreground()
         call('shell','input','keyevent','KEYCODE_BACK')
 
+def find_text(text, scroll=False):
+    for direction in ((1, -1) if scroll else (0,)):
+        previous = None
+        for attempt in range(32 if scroll else 4):
+            visible = nodes()
+            for node in visible:
+                if node.attrib.get('text') == text or node.attrib.get('content-desc') == text:
+                    values = list(map(int, re.findall(r'\d+', node.attrib['bounds'])))
+                    if node.attrib.get('enabled') == 'true' and len(values) == 4 and values[3] > values[1] and values[1] < 1250:
+                        return node
+            if scroll:
+                signature = tuple((n.attrib.get('text'), n.attrib.get('content-desc'), n.attrib.get('bounds')) for n in visible)
+                if signature == previous: break
+                previous = signature
+                own_foreground()
+                # Overlapping viewports avoid flinging past short cards; reverse at an edge.
+                start, end = ('900', '650') if direction == 1 else ('650', '900')
+                call('shell', 'input', 'swipe', '360', start, '360', end, '600')
+            time.sleep(.5)
+    raise AssertionError('Could not find visible QA action: ' + text)
+
 def tap_text(text, scroll=False):
-    for attempt in range(8 if scroll else 4):
-        for node in nodes():
-            if node.attrib.get('text')==text or node.attrib.get('content-desc')==text:
-                values=list(map(int,re.findall(r'\d+',node.attrib['bounds'])))
-                if node.attrib.get('enabled')=='true' and len(values)==4 and values[3]>values[1] and values[1]<1250:
-                    tap(node);time.sleep(.5);return
-        if scroll:call('shell','input','swipe','360','1000','360','350','400')
-        time.sleep(.5)
-    raise AssertionError('Could not find visible QA action: '+text)
+    tap(find_text(text, scroll)); time.sleep(.5)
+
 def scroll_to_top():
     for _ in range(8):
         own_foreground()
@@ -143,13 +157,10 @@ for action, title, filename in [
         scroll_to_top()
         tap_text('Shop & receipt details',scroll=True)
         tap_text('Receipt design')
-        for attempt in range(8):
-            if any(n.attrib.get('text')=='Centre' for n in nodes()): break
-            call('shell','input','swipe','360','1000','360','350','400')
+        find_text('Centre', scroll=True)
         assert_selected('Centre')
-        for attempt in range(8):
-            if any(n.attrib.get('text')=='Double line' for n in nodes()): break
-            call('shell','input','swipe','360','350','360','1000','400')
+        scroll_to_top()
+        find_text('Double line', scroll=True)
         assert_selected('Double line')
         screenshot('receipt-design-reopened','Double line')
 
