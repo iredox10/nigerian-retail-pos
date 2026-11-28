@@ -2,6 +2,12 @@
 
 23 November 2026 · Orders, stock holds, promotions and purchasing
 
+## Android 11 restore follow-up — 28 November 2026
+
+The same source `b07067f` completed **49 API 30 cases: 44 passed, five failed, no ignored/assumptions**, in **111.300 seconds**. [Actual report](artifacts/cloud-acceptance/matrix-46140797404-api-30/native-results.json). The prior cash/debt exact-integer crashes are resolved. Four remaining failures were restoring valid advance/dispute/bundle/order-reservation histories with integer-type CHECK constraints; the fifth was the receipt test's unsupported stream call already corrected above.
+
+Restore now binds validated INTEGER/REAL values using their declared SQLite types, while retaining TEXT identifiers, leading zeroes, existing payload validation, constraints and the enclosing transaction. This avoids older SQLite's CHECK-before-affinity behavior ([SQLite's documented change](https://www.sqlite.org/releaselog/3_32_0.html)). The native restore regression additionally checks integer storage and a leading-zero barcode. The new restore path still requires a successful native/API rerun; its original failed evidence is preserved.
+
 ## Android 12L native execution — 28 November 2026
 
 The corrected [49-case matrix](https://github.com/iredox10/nigerian-retail-pos/actions/runs/46140797404), source `b07067f`, reached native API 32 execution: **48 passed, one failed, no ignored tests or assumptions**. [Actual report](artifacts/cloud-acceptance/matrix-46140797404-api-32/native-results.json). Genuine signed manager approval and recipient-password cash handover pass on Android 12L, as do reviewed report content/export authority, PDF pagination, staff changes and held-draft isolation. The remaining failure was in the receipt test's unsupported `FileInputStream.readNBytes` call. The test now uses an exact five-byte compatible read; the Android image-file adapter's same unsupported call was replaced with a bounded read loop and native file-path/oversize checks. The updated test/adapter still require a rerun. API 30/35 and the offline receipt walkthrough are not yet complete for this matrix.
