@@ -37,3 +37,7 @@ Daily `DATABASE_URL` backups were scheduled successfully at **02:00 Africa/Lagos
 The repository is now published and the readiness workflow's first manual execution [passed](https://github.com/iredox10/nigerian-retail-pos/actions/runs/45624028583). Its 15-minute schedule is present on the default branch. An actual cron execution and failure-notification delivery are not yet verified; they are distinct from this successful manual check.
 
 28 November preference: the shop owner will provide verified sender/private Resend credentials later. No placeholder sender is installed. The configuration helper and app recovery flows are prepared; actual sending remains unavailable until configuration and inbox acceptance. The `Cloud server acceptance` workflow runs real HTTP/PostgreSQL recovery tests with an explicitly test-only mailbox, plus SMTP configuration validation; it sends no real provider email.
+
+## Scheduled execution verified — 28 November 2026
+
+Read-only checks confirmed successful scheduled readiness runs on 27/28 November and completed automatic Heroku backups `a003`, `a004` and `a005` on 26, 27 and 28 November. The daily schedule remains 02:00 Africa/Lagos; actual backups started around 02:15–02:16 local time. [Retained metadata](../artifacts/cloud-acceptance/scheduled-operations-20261128.json) excludes signed URLs and merchant contents. This establishes actual scheduled execution, not guaranteed 15-minute cadence, failure-notification delivery or replacement-machine restore.

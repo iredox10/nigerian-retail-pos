@@ -100,7 +100,8 @@ Live payment-provider work is deferred by the user on 27 November. Do not implem
 - [x] Existing cloud release v9, 15-minute GitHub readiness workflow and database backup schedule are deployed/configured.
 - [ ] Run the newest native Android suite and install without clearing existing phone data.
 - [ ] Actual two-device QR/camera pairing and account recovery journeys.
-- [ ] Verify scheduled monitoring/backup execution and alert delivery.
+- [x] Verify actual scheduled readiness-job execution and automatic database-backup completion (28 November evidence).
+- [ ] Verify external failure-alert delivery and sustained monitoring cadence.
 - [ ] Replacement-machine/domain restore and power-loss drills.
 - [ ] Physical printer/scanner/drawer/scale/display matrix and actual Windows installation/upgrade.
 - [ ] Merchant first-glance/task testing, TalkBack/screen reader, large fonts and keyboard-only journeys.

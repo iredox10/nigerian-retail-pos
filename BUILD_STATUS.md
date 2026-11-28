@@ -2,6 +2,10 @@
 
 23 November 2026 · Orders, stock holds, promotions and purchasing
 
+## Scheduled operational evidence — 28 November 2026
+
+Read-only verification confirmed successful GitHub scheduled readiness runs on 27/28 November and completed automatic Heroku database backups on 26, 27 and 28 November. The daily schedule is still 02:00 Africa/Lagos. [Actual execution metadata](artifacts/cloud-acceptance/scheduled-operations-20261128.json) contains no signed download URL or merchant contents. Sustained 15-minute monitoring cadence, external alert delivery and replacement-machine recovery remain unverified.
+
 ## Older Android findings and exact arithmetic correction — 28 November 2026
 
 The first three-API run [46139364617](https://github.com/iredox10/nigerian-retail-pos/actions/runs/46139364617), source `f338daa`, built the app/test APKs and passed its selected desktop/JVM tests on all three runners. API 32 stopped at an unaccepted SDK image license before native execution. API 30 finished **48 native cases: 23 passed, 25 failed, zero ignored/assumptions**, in **89.644 seconds**. [Actual API 30 report](artifacts/cloud-acceptance/matrix-46139364617-api-30/native-results.json). These failures exposed existing `BigInteger.longValueExact()` calls, which are [available only from API 31](https://developer.android.com/reference/java/math/BigInteger#longValueExact()). Cash totals, debt allocation and related reports now share a portable signed-range check that still rejects overflow; BigDecimal's supported exact conversions are unchanged. New JVM/native boundary tests cover both Long limits and overflow.
