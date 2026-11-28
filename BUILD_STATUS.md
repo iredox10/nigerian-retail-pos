@@ -2,6 +2,10 @@
 
 23 November 2026 · Orders, stock holds, promotions and purchasing
 
+## Android 12L native execution — 28 November 2026
+
+The corrected [49-case matrix](https://github.com/iredox10/nigerian-retail-pos/actions/runs/46140797404), source `b07067f`, reached native API 32 execution: **48 passed, one failed, no ignored tests or assumptions**. [Actual report](artifacts/cloud-acceptance/matrix-46140797404-api-32/native-results.json). Genuine signed manager approval and recipient-password cash handover pass on Android 12L, as do reviewed report content/export authority, PDF pagination, staff changes and held-draft isolation. The remaining failure was in the receipt test's unsupported `FileInputStream.readNBytes` call. The test now uses an exact five-byte compatible read; the Android image-file adapter's same unsupported call was replaced with a bounded read loop and native file-path/oversize checks. The updated test/adapter still require a rerun. API 30/35 and the offline receipt walkthrough are not yet complete for this matrix.
+
 ## Cloud and Windows follow-up — 28 November 2026
 
 The corrected [cloud-server CI run](https://github.com/iredox10/nigerian-retail-pos/actions/runs/46140972640), source `f201bc7`, passed **all 20 real-HTTP/PostgreSQL/security/configuration cases with no failures, errors or skips**, including the portable arithmetic source. Email uses only the test mailbox. The initial CI attempt failed before tests because the runner misparsed a single-quoted Docker health command; double quotes corrected container setup. No actual provider delivery or hosted upgrade is claimed by this CI result.
