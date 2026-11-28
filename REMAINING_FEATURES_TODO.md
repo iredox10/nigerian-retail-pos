@@ -4,29 +4,30 @@ Requested 27 November 2026. This is the active full-scope checklist, superseding
 
 ## 1. Android everyday workflow parity
 
-- [ ] Reviewed CSV product import, template, bounded UTF-8 reading, row errors, duplicate checks and atomic application.
-- [ ] Reviewed existing-catalogue CSV update/repricing with version checks and preserved history.
+- [x] Reviewed CSV product import, template, bounded UTF-8 reading, row errors, duplicate checks and atomic application.
+- [x] Reviewed existing-catalogue CSV update/repricing with version checks and preserved history.
 - [ ] Supplier edit/archive/restore and contact history.
-- [ ] Stable supplier and buying-pack selection during receiving.
+- [x] Stable supplier and buying-pack selection during receiving.
 - [ ] Supplier statements, payments/returns history and exports.
 - [ ] Supplier credit-note creation, allocation/reversal/void and evidence.
-- [ ] Purchase-order drafts, approval, partial receiving and discrepancies.
-- [ ] Supplier invoice metadata and retained attachments.
-- [ ] Multi-item saved stock-count sessions, approval/history/export.
+- [x] Purchase-order drafts, approval, partial receiving and discrepancies.
+- [x] Supplier invoice metadata and retained attachments.
+- [x] Multi-item saved stock-count sessions, approval/history/export.
 - [ ] Repacking recipe editing/posting, source cost and loss review.
 - [ ] Price-list, minimum-price and promotion editing/application.
 - [ ] Variant-matrix creation/editing and bundle-definition editing.
-- [ ] Replenishment policy editing and stock analysis/export.
+- [x] Replenishment policy editing and stock analysis/export.
 - [ ] Product galleries, crop/rotate controls and bulk photos.
-- [ ] Customer profile editing/history and dated statements/CSV.
+- [x] Customer profile editing/history and dated statements/CSV.
 - [ ] Repayment assignments/corrections and debt write-offs/reinstatement on Android.
 - [ ] Cash owner contributions/drawings/corrections, denomination sheets and expense evidence.
-- [ ] Date-range/product/staff/category reports and CSV output.
-- [ ] Native PDF report output.
+- [x] Date-range/product/staff/category reports and CSV output.
+- [x] Native PDF report output.
 - [ ] Exchange, credit-return and external-return workflows corresponding to supported core rules.
 - [ ] Full receipt style/frame/accent/layout/artwork preview and rendering parity.
-- [ ] Quotation and other trade document exports, dispatch images and held-sale removal.
-- [ ] Staff role/active changes, security audit and API30–32 approval/handover parity.
+- [x] Confirmed removal of a selected unfinished held sale, preserving active/other drafts and financial records.
+- [ ] Quotation and other trade document exports and dispatch images.
+- [x] Staff role/active changes, security audit and API30–32 approval/handover parity.
 - [ ] Offline help/practice, diagnostics and complete touch/accessibility/adaptive navigation.
 
 ## 2. Payment and external services
@@ -98,7 +99,8 @@ Live payment-provider work is deferred by the user on 27 November. Do not implem
 
 - [x] Existing Windows packaging CI passed, including MSI/EXE generation and native private-file permission checks (25 November run 45624687804).
 - [x] Existing cloud release v9, 15-minute GitHub readiness workflow and database backup schedule are deployed/configured.
-- [ ] Run the newest native Android suite and install without clearing existing phone data.
+- [x] Run the current 49-case native suite on isolated API 30, 32 and 35 emulators with no failures/skips.
+- [ ] Update and verify a physical Android installation without clearing existing phone data (emulator was requested for this batch).
 - [ ] Actual two-device QR/camera pairing and account recovery journeys.
 - [x] Verify actual scheduled readiness-job execution and automatic database-backup completion (28 November evidence).
 - [ ] Verify external failure-alert delivery and sustained monitoring cadence.
@@ -115,3 +117,5 @@ Start with Android CSV migration, then supplier/purchasing and stock workflows. 
 28 November checkpoint: the 45-case API 35 native suite passes, including reviewed staff role/active changes, audit history, receipt PDF centring and transaction rollback. Offline screenshots confirm five new tool entry screens; the receipt save/restart walkthrough still awaits completion. Selected held-draft removal is implemented with a new native regression queued in the 46-case suite. Combined checklist items remain open where their other parts or acceptance checks are unfinished.
 
 28 November setup preference: the user will configure Resend later. Complete and test configuration support without activating recovery or claiming inbox delivery before a verified sender/private credentials exist. Do not request the sender again while continuing unrelated work.
+
+28 November verified checkpoint: source `c45c66c` passed all 49 native cases on each of API 30/32/35 (147 executions), plus the real HTTP/PostgreSQL cloud and Windows CI jobs. Checked Android items above describe implemented, persisted workflows with source/test evidence; full SAF picker journeys, merchant usability, TalkBack and physical peripherals remain separate acceptance work. Heroku v10 is deployed and healthy, with email recovery explicitly unavailable until the user's later Resend setup. The earlier `b07067f` offline receipt save/restart walkthrough passed; the newest run saved the design but overshot its settings card after restart. Bounded overlapping navigation is being rerun. See BUILD_STATUS.md and retained actual reports/screens.

@@ -1,0 +1,10 @@
+{
+  "device": "emulator-5580",
+  "qaPackage": "ng.retailpos.android.acceptance",
+  "sampleShopOnly": true,
+  "offlineScreensCaptured": 12,
+  "receiptDesignPersistedAfterRestart": true,
+  "receiptDesignPdfPreviewCaptured": true,
+  "fullMerchantUsabilityResearch": false,
+  "csvPickerImportJourneyVerified": false
+}

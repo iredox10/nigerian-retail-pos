@@ -1,0 +1,22 @@
+{
+  "observedAtUtc": "2026-11-28T16:12:11.385144+00:00",
+  "release": {
+    "version": 10,
+    "description": "Deploy c45c66c7",
+    "status": "succeeded",
+    "created_at": "2026-11-28T12:05:04Z"
+  },
+  "releaseEvidence": "Earlier successful Heroku releases --json response and retained completed deployment log in this session; repeat CLI metadata query failed.",
+  "source": "c45c66c",
+  "publicHttpsHealth": {
+    "status": "ok",
+    "protocolVersion": 1
+  },
+  "accountCapabilities": {
+    "emailRecoveryAvailable": false
+  },
+  "senderConfigured": false,
+  "actualEmailDeliveryVerified": false,
+  "servicePlanChanged": false,
+  "databaseRestoredOrReplaced": false
+}

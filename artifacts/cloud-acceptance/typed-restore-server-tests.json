@@ -1,0 +1,40 @@
+{
+  "date": "2026-11-28",
+  "source": "c45c66c",
+  "tests": 20,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "gradleElapsedSeconds": 549,
+  "typedRestoreAndPortableArithmeticIncluded": true,
+  "database": "disposable loopback-only PostgreSQL 17 Alpine",
+  "realHttp": true,
+  "testMailboxOnly": true,
+  "actualProviderEmailSent": false,
+  "suites": [
+    {
+      "name": "pos.cloud.server.CloudServerIntegrationTest",
+      "tests": "14",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "13.137"
+    },
+    {
+      "name": "pos.cloud.server.CloudSecurityTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.862"
+    },
+    {
+      "name": "pos.cloud.server.SmtpConfigurationTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.012"
+    }
+  ]
+}
