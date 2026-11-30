@@ -16,8 +16,12 @@ import pos.ui.components.*
 import java.util.UUID
 
 @Composable
-fun AndroidBundlesScreen(repo: PosRepository, tenantId: String, onChanged: () -> Unit) = key(tenantId) {
+fun AndroidBundlesScreen(repo: PosRepository, tenantId: String, onChanged: () -> Unit, canManage: Boolean = true) = key(tenantId) {
     var revision by remember { mutableIntStateOf(0) }
+    var editing by remember { mutableStateOf(false) }
+    var selected by remember { mutableStateOf<BundleDefinition?>(null) }
+    var history by remember { mutableStateOf<BundleDefinition?>(null) }
+    var notice by remember { mutableStateOf<String?>(null) }
     var selling by remember { mutableStateOf<BundleDefinition?>(null) }
     var saved by remember { mutableStateOf<Sale?>(null) }
     var receiptId by remember { mutableStateOf<String?>(null) }
@@ -25,11 +29,17 @@ fun AndroidBundlesScreen(repo: PosRepository, tenantId: String, onChanged: () ->
     if (receiptId != null) {
         AndroidReceiptScreen(repo, tenantId, requireNotNull(receiptId)) { receiptId = null }
     } else {
+        if (editing) AndroidBundleEditor(repo, tenantId, selected, { editing = false }) {
+            editing = false; revision++; notice = "Bundle definition saved on this device with revision history"; onChanged()
+        }
+        history?.let { AndroidBundleHistory(repo, tenantId, it, { history = null }) }
         selling?.let { bundle -> AndroidBundleSale(repo, tenantId, bundle, { selling = null }) { sale ->
             selling = null; saved = sale; revision++; onChanged()
         } }
         LazyColumn(Modifier.fillMaxSize().imePadding(), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
-            item { SectionHeader("Bundles", "Sell saved groups of real stock items with a reviewed cash payment.") }
+            item { SectionHeader("Bundles", "Save groups of real stock items, then review each cash sale.") }
+            if (canManage) item { PosButton("New bundle", { selected = null; editing = true }, Modifier.fillMaxWidth()) }
+            notice?.let { text -> item { InlineNotice(text, tone = NoticeTone.Success) } }
             saved?.let { sale -> item { OperationsCard {
                 Text("Bundle sale saved on this device", style = MaterialTheme.typography.titleMedium)
                 LabelValueRow("Sale total", money(sale.totalMinor), emphasized = true)
@@ -41,15 +51,19 @@ fun AndroidBundlesScreen(repo: PosRepository, tenantId: String, onChanged: () ->
             } } }
             item { OperationsLoadState(loaded, "bundles", { revision++ }) }
             val bundles = loaded?.getOrNull().orEmpty()
-            if (loaded?.isSuccess == true && bundles.isEmpty()) item { EmptyState("No saved bundles", "Bundle definitions are not created in this Android screen yet. No stock group or sale is fabricated.") }
+            if (loaded?.isSuccess == true && bundles.isEmpty()) item { EmptyState("No saved bundles", "Create a bundle by choosing actual goods and their base units or selling packs.") }
             items(bundles, key = { it.id }) { bundle -> OperationsCard {
                 Text(bundle.terms.name, style = MaterialTheme.typography.titleMedium)
                 Text("Revision ${bundle.version} · ${if (bundle.terms.active) "Active" else "Inactive"}", style = MaterialTheme.typography.bodySmall)
                 LabelValueRow("Price per bundle", bundle.terms.fixedPriceMinor?.let(::money) ?: "Current component prices")
                 bundle.terms.components.forEach { component -> Text("${quantityLabel(component.quantity.toLong(), component.quantityPrecision)} ${component.sellingUnit} · ${component.productName}") }
+                if (canManage) {
+                    OutlinedButton({ selected = bundle; editing = true }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Edit bundle") }
+                    TextButton({ history = bundle }, Modifier.heightIn(min = 48.dp)) { Text("Definition history") }
+                }
                 PosButton("Sell bundle", { selling = bundle; saved = null }, Modifier.fillMaxWidth(), enabled = bundle.terms.active)
             } }
-            item { Text("Bundle definition editing, mixed baskets and non-cash bundle payments are not available in this Android screen. Discounted bundle prices require discount permission, and every sale checks minimum prices and available component stock.", style = MaterialTheme.typography.bodySmall) }
+            item { Text("Mixed baskets and non-cash bundle payments are not available in this Android screen. Discounted bundle prices require discount permission, and every sale checks minimum prices and available component stock.", style = MaterialTheme.typography.bodySmall) }
         }
     }
 }
