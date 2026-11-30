@@ -93,6 +93,7 @@ import java.util.UUID
             LabelValueRow("Closing debt through selected date",money(statement.closingMinor),emphasized=true)
             LabelValueRow("Current debt · all dates",money(statement.complete.customer.balanceMinor))
             Text("The closing date balance and today’s balance can differ. No date filtering is used to guess current debt.")
+            AndroidCustomerStatementPdfSave(repo,tenantId,statement)
             AndroidReviewedCsvSave(repo,tenantId,StaffPermission.MANAGE_CUSTOMERS,"Preview dated statement CSV","customer-statement-${customer.id}.csv") {DatedCustomerStatementService.csv(statement.complete,statement.range)}
         }
     }

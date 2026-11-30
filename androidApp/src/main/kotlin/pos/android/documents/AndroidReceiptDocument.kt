@@ -129,9 +129,24 @@ fun shareAndroidReceipt(context:Context,file:File,mime:String="application/pdf")
     val uri=FileProvider.getUriForFile(context,"${context.packageName}.files",file)
     context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {type=mime;putExtra(Intent.EXTRA_STREAM,uri);addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)},"Share saved receipt"))
 }
-fun printAndroidReceipt(context:Context,file:File) {
+internal fun androidReceiptPrintAttributes(file:File,paper:String):PrintAttributes {
+    require(paper in setOf("A4","58mm","80mm")) {"Choose the saved receipt paper size."}
+    val media=if(paper=="A4")PrintAttributes.MediaSize.ISO_A4 else {
+        val height=ParcelFileDescriptor.open(file,ParcelFileDescriptor.MODE_READ_ONLY).use { descriptor ->
+            android.graphics.pdf.PdfRenderer(descriptor).use { renderer -> renderer.openPage(0).use { it.height } }
+        }
+        PrintAttributes.MediaSize("retail-pos-$paper","Receipt $paper",
+            kotlin.math.round((if(paper=="58mm")58.0 else 80.0)/25.4*1000).toInt(),
+            kotlin.math.ceil(height/72.0*1000).toInt())
+    }
+    return PrintAttributes.Builder().setMediaSize(media).setMinMargins(PrintAttributes.Margins.NO_MARGINS).build()
+}
+
+fun printAndroidReceipt(context:Context,file:File,paper:String="A4") {
     val manager=context.getSystemService(Context.PRINT_SERVICE) as PrintManager
-    manager.print("Saved receipt",object:PrintDocumentAdapter(){
+    val attributes=androidReceiptPrintAttributes(file,paper)
+    try {manager.print("Saved receipt",object:PrintDocumentAdapter(){
+        override fun onFinish(){file.delete();super.onFinish()}
         override fun onLayout(oldAttributes:PrintAttributes?,newAttributes:PrintAttributes?,cancellationSignal:CancellationSignal?,callback:LayoutResultCallback,extras:android.os.Bundle?){
             if(cancellationSignal?.isCanceled==true)callback.onLayoutCancelled() else callback.onLayoutFinished(PrintDocumentInfo.Builder(file.name).setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT).build(),true)
         }
@@ -145,5 +160,5 @@ fun printAndroidReceipt(context:Context,file:File) {
                     output.flush()
                 }};if(cancellationSignal?.isCanceled==true){callback.onWriteCancelled();return};callback.onWriteFinished(arrayOf(PageRange.ALL_PAGES))}catch(_:Exception){callback.onWriteFailed("Saved receipt could not be sent to the print service. The sale stays saved.")}
         }
-    },PrintAttributes.Builder().build())
+    },attributes)} catch(failure:Throwable){file.delete();throw failure}
 }

@@ -32,7 +32,7 @@ fun AndroidReceiptScreen(repo:PosRepository,tenantId:String,saleId:String,onBack
         notice?.let {InlineNotice("Receipt action",it,NoticeTone.Warning)}
         loaded.getOrNull()?.let {source->
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                Button({prepare {printAndroidReceipt(context,it)}},enabled=!busy){Text(if(busy)"Preparing…" else "Print receipt")}
+                Button({prepare {printAndroidReceipt(context,it,source.details?.receiptPaper ?: "A4")}},enabled=!busy){Text(if(busy)"Preparing…" else "Print receipt")}
                 OutlinedButton({prepare {shareAndroidReceipt(context,it)}},enabled=!busy){Text("Share PDF")}
             }
             AndroidSaleDocumentActions(repo,tenantId,saleId)

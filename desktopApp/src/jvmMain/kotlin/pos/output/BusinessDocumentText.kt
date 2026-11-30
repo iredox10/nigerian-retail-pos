@@ -212,4 +212,49 @@ object BusinessDocumentText {
         }
         return quantities
     }
+    fun customerStatement(tenant:Tenant,value:DatedCustomerStatement):String {
+        val customer=value.complete.customer
+        require(customer.tenantId==tenant.id) {"Customer statement belongs to another shop."}
+        require(DatedCustomerStatementService.build(value.complete,value.range)==value) {"Customer statement has inconsistent history or totals."}
+        return buildString {
+            appendLine(tenant.name);appendLine("CUSTOMER STATEMENT")
+            appendLine("Shop ID: ${tenant.id}");appendLine("Customer ID: ${customer.id}")
+            appendLine("Current customer name: ${customer.name}")
+            appendLine("Current phone: ${customer.phone ?: "Not recorded"}")
+            appendLine("Current address: ${customer.address ?: "Not recorded"}")
+            appendLine("Customer name and contact details above are current, not historical snapshots.")
+            appendLine("Period: ${value.range.from} through ${value.range.through} (inclusive WAT)")
+            appendLine("Opening debt: ${money(value.openingMinor)}");appendLine()
+            if(value.events.isEmpty()) appendLine("No sales or debt repayments recorded in this period.")
+            value.events.forEach { (event,balance) ->
+                appendLine("${wat.format(Instant.parse(event.createdAt))} | ${event.activity}")
+                appendLine("Source ID: ${event.id}")
+                event.sale?.let {sale ->
+                    appendLine("Original sale total: ${money(sale.totalMinor)}")
+                    appendLine("Cash applied at sale: ${money(sale.cashMinor)}")
+                    appendLine("Credit added at sale: ${money(sale.creditMinor)}")
+                }
+                event.repayment?.let {appendLine("${if (event.advanceFunded) "Customer advance applied" else "Cash received against debt"}: ${money(it.amountMinor)}")}
+                event.creditReturn?.let {returned ->
+                    appendLine("Original sale: ${returned.saleId}")
+                    appendLine("Debt reduced for returned goods: ${money(returned.amountMinor)}")
+                    appendLine("Cash refunded: ${money(returned.cashRefundMinor)}")
+                    appendLine("This return is not a customer repayment.")
+                }
+                event.debtAdjustment?.let { adjustment ->
+                    appendLine("Original sale: ${adjustment.review.saleId}")
+                    appendLine("Adjustment: ${money(adjustment.review.deltaMinor)}")
+                    appendLine("Reason: ${adjustment.reason}")
+                    adjustment.review.writeOffId?.let { appendLine("Original write-off: $it") }
+                }
+                appendLine("Debt after activity: ${money(balance)}");appendLine()
+            }
+            appendLine("Closing debt: ${money(value.closingMinor)}")
+            appendLine("Closing debt is through the selected WAT end date.")
+            appendLine("Current debt, all saved dates: ${money(customer.balanceMinor)}")
+            appendLine("Original sales, later repayments and credit-sale returns remain separate. Cash-only sale returns are under Sales.")
+            appendLine("Statement of saved local records. Exporting does not record a sale or payment.")
+        }
+    }
+
 }
