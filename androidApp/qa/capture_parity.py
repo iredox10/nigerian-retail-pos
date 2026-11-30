@@ -185,10 +185,12 @@ screenshot('product-photo-adjusted-main','Why is this image changing?')
 def photo_reason(reason):
     find_text('Why is this image changing?', scroll=True)
     for attempt in range(8):
-        fields=[n for n in nodes() if n.attrib.get('class')=='android.widget.EditText']
+        snapshot=nodes()
+        fields=[n for n in snapshot if n.attrib.get('class')=='android.widget.EditText']
         assert len(fields)==1, 'Expected just the image-change reason field'
         bounds=list(map(int,re.findall(r'\d+',fields[0].attrib['bounds'])))
-        viewports=[list(map(int,re.findall(r'\d+',n.attrib['bounds']))) for n in nodes() if n.attrib.get('scrollable')=='true']
+        # A ScrollView that fits its content reports scrollable=false.
+        viewports=[list(map(int,re.findall(r'\d+',n.attrib['bounds']))) for n in snapshot if n.attrib.get('class')=='android.widget.ScrollView' or n.attrib.get('scrollable')=='true']
         viewport=next((v for v in viewports if v[0]<=bounds[0] and v[2]>=bounds[2] and v[1]<=bounds[1]<v[3]),None)
         if fields[0].attrib.get('enabled')=='true' and viewport and bounds[3]<=viewport[3] and bounds[3]-bounds[1]>=56:
             break
@@ -232,4 +234,4 @@ screenshot('shop-after-photo-sample','No matching items')
 assert any(n.attrib.get('text')=='CIParityShop' for n in nodes()), 'The normal sample shop was not retained'
 assert not any('QA sample product' in n.attrib.get('text','') for n in nodes()), 'Photo fixture leaked into the shop'
 (out/'review.json').write_text(json.dumps({'device':serial,'qaPackage':package,'sampleShopOnly':True,'offlineScreensCaptured':19,'receiptDesignPersistedAfterRestart':True,'receiptDesignPdfPreviewCaptured':True,'mainPhotoRotationSaved':True,'galleryPhotoEditedAndRemovedWithHistory':True,'photoFixtureKeptOutOfNormalShop':True,'fullMerchantUsabilityResearch':False,'csvPickerImportJourneyVerified':False,'photoPickerJourneyVerified':False},indent=2)+'\n')
-print('Captured eighteen actual QA screens with offline receipt and photo workflows; merchant research and full picker journeys remain separate.')
+print('Captured nineteen actual QA screens with offline receipt and photo workflows; merchant research and full picker journeys remain separate.')

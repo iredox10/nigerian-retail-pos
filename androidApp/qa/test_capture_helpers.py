@@ -52,11 +52,16 @@ class ToolSearchTest(unittest.TestCase):
         tap.assert_not_called(); scope['call'].assert_not_called()
 
 class PhotoReasonFocusTest(unittest.TestCase):
-    def make_scope(self, movable=True, accepts_text=True, clipped=False, bottom_field=False):
-        state={'visible': False, 'focused': False, 'text': ''}
+    def make_scope(self, movable=True, accepts_text=True, clipped=False, bottom_field=False, fitting_removal=False):
+        state={'visible': fitting_removal, 'focused': False, 'text': ''}
         def nodes():
             bounds=('[122,972][598,1070]' if bottom_field else '[122,500][598,600]') if state['visible'] else ('[0,0][0,0]' if clipped else '[122,1100][598,1200]')
-            return [types.SimpleNamespace(attrib={'scrollable':'true','bounds':'[122,168][598,1070]'}),types.SimpleNamespace(attrib={'class':'android.widget.EditText','bounds':bounds,'enabled':'true','focused':str(state['focused']).lower(),'text':state['text']})]
+            viewport={'class':'android.widget.ScrollView','scrollable':'true','bounds':'[122,168][598,1070]'}
+            if fitting_removal:
+                # Actual API 35 removal dialog from run 46405235684.
+                viewport.update(scrollable='false',bounds='[122,261][598,927]')
+                bounds='[122,829][598,927]'
+            return [types.SimpleNamespace(attrib=viewport),types.SimpleNamespace(attrib={'class':'android.widget.EditText','bounds':bounds,'enabled':'true','focused':str(state['focused']).lower(),'text':state['text']})]
         def call(*args):
             if args[:3]==('shell','input','swipe') and movable and args[4]=='900': state['visible']=True
             if args[:3]==('shell','input','text') and accepts_text: state['text']=args[3]
@@ -93,5 +98,11 @@ class PhotoReasonFocusTest(unittest.TestCase):
         scope=self.make_scope(bottom_field=True)
         scope['photo_reason']('QA-photo-change')
         scope['tap'].assert_called_once();scope['hide_keyboard'].assert_called_once()
+
+    def test_fitting_removal_dialog_accepts_reason_without_scrolling(self):
+        scope=self.make_scope(fitting_removal=True)
+        scope['photo_reason']('QA-unused-photo-removal')
+        scope['tap'].assert_called_once();scope['hide_keyboard'].assert_called_once()
+        self.assertFalse(any(c.args[:3]==('shell','input','swipe') for c in scope['call'].call_args_list))
 
 if __name__ == '__main__': unittest.main()
