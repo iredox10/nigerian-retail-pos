@@ -108,17 +108,6 @@ jobs:
             emulator.log
           retention-days: 7
           if-no-files-found: warn
-      - name: Inspect actual Android screens while offline
-        if: ${{ always() && !cancelled() && matrix.api == 35 && steps.emulator.conclusion == 'success' }}
-        run: python3 androidApp/qa/capture_parity.py emulator-5580 parity-screens
-      - name: Retain receipt photo and tablet screenshots before workflow checks
-        if: ${{ always() && matrix.api == 35 }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: Android-layout-evidence-api-35-attempt-${{ github.run_attempt }}
-          path: parity-screens/
-          retention-days: 7
-          if-no-files-found: warn
       - name: Inspect new Android workflows while offline
         if: ${{ always() && !cancelled() && matrix.api == 35 && steps.emulator.conclusion == 'success' }}
         run: |
@@ -140,6 +129,17 @@ jobs:
         with:
           name: Android-workflow-evidence-api-35-attempt-${{ github.run_attempt }}
           path: workflow-parity/
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Inspect actual Android screens while offline
+        if: ${{ always() && !cancelled() && matrix.api == 35 && steps.emulator.conclusion == 'success' }}
+        run: python3 androidApp/qa/capture_parity.py emulator-5580 parity-screens
+      - name: Retain receipt photo and tablet screenshots before workflow checks
+        if: ${{ always() && matrix.api == 35 }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: Android-layout-evidence-api-35-attempt-${{ github.run_attempt }}
+          path: parity-screens/
           retention-days: 7
           if-no-files-found: warn
       - uses: actions/upload-artifact@v7
