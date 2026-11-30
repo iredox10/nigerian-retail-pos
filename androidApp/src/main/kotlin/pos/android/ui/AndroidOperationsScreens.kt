@@ -53,7 +53,7 @@ fun AndroidStockScreen(repo: PosRepository, tenantId: String, onChanged: () -> U
             OperationsCard {
                 AndroidProductPicture(repo, tenantId, product.id, revision)
                 Text(product.name, style = MaterialTheme.typography.titleMedium)
-                if (!product.archived) AndroidProductImageEditor(repo, tenantId, product.id) { changed("Product photo saved") }
+                if (!product.archived) AndroidProductImageEditor(repo, tenantId, product.id) { changed("Product photos updated") }
                 LabelValueRow("On hand", "${product.stockLabel} ${product.unit}")
                 LabelValueRow("Selling price", "${money(product.priceMinor)} / ${product.unit}")
                 product.barcode?.let { Text("Barcode $it", style = MaterialTheme.typography.bodySmall) }

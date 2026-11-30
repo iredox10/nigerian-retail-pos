@@ -67,6 +67,7 @@ private fun AndroidShopDesignEditor(repo: PosRepository, tenantId: String, data:
     var policy by remember { mutableStateOf(initial?.appearance?.policy.orEmpty()) }
     var artworkId by remember { mutableStateOf(initial?.appearance?.artworkAssetId) }
     var artworkUpload by remember { mutableStateOf<ImageUpload?>(null) }
+    var adjustingImage by remember { mutableStateOf<Pair<String, ImageUpload>?>(null) }
     var savedLogo by remember { mutableStateOf(data.logo) }
     var savedLogoBytes by remember { mutableStateOf(data.logoBytes) }
     var logoUpload by remember { mutableStateOf<ImageUpload?>(null) }
@@ -136,6 +137,9 @@ private fun AndroidShopDesignEditor(repo: PosRepository, tenantId: String, data:
             bitmap?.let { Image(it.asImageBitmap(), "Selected shop logo", Modifier.size(96.dp)) }
         }
         OutlinedButton(enabled = !busy && pickerTarget == null, onClick = { pickerTarget = "logo"; runCatching { choose.launch(arrayOf("image/png", "image/jpeg")) }.onFailure { pickerTarget = null; error = it.message } }) { Text("Choose shop logo") }
+        if (logoBytes != null) TextButton(enabled = !busy, onClick = { work {
+            adjustingImage = "logo" to withContext(Dispatchers.IO) { ImageUpload.fromStoredBytes(logoBytes) }
+        } }) { Text("Crop or rotate logo") }
         if (savedLogo.assetId != null || logoUpload != null) TextButton(enabled = !busy, onClick = { logoUpload = null; removeLogo = true; logoReviewed = false }) { Text("Remove shop logo") }
         if (logoUpload != null || (removeLogo && savedLogo.assetId != null)) {
             Text("Save this logo separately to use it in the design preview and on new receipts.")
@@ -171,6 +175,9 @@ private fun AndroidShopDesignEditor(repo: PosRepository, tenantId: String, data:
         Text("Additional receipt image", style = MaterialTheme.typography.titleMedium)
         Text("Add a banner, stamp or other artwork. Keep important receipt details in text.")
         OutlinedButton(enabled = !busy && pickerTarget == null, onClick = { pickerTarget = "artwork"; runCatching { choose.launch(arrayOf("image/png", "image/jpeg")) }.onFailure { pickerTarget = null; error = it.message } }) { Text(if (artworkBytes == null) "Choose receipt image" else "Replace receipt image") }
+        if (artworkBytes != null) TextButton(enabled = !busy, onClick = { work {
+            adjustingImage = "artwork" to withContext(Dispatchers.IO) { ImageUpload.fromStoredBytes(artworkBytes) }
+        } }) { Text("Crop or rotate receipt image") }
         if (artworkBytes != null) TextButton(enabled = !busy, onClick = { artworkId = null; artworkUpload = null; edited() }) { Text("Remove receipt image") }
     }
     Text("PDF receipt paper", style = MaterialTheme.typography.titleMedium)
@@ -200,4 +207,11 @@ private fun AndroidShopDesignEditor(repo: PosRepository, tenantId: String, data:
         }
         if (data.history.size > historyLimit) TextButton(onClick = { historyLimit += 20 }) { Text("Show earlier settings") }
     }
+    adjustingImage?.let { (target, source) ->
+        AndroidPhotoAdjustDialog(source, { adjustingImage = null }) { upload ->
+            if (target == "logo") { logoUpload = upload; removeLogo = false } else artworkUpload = upload
+            adjustingImage = null; edited()
+        }
+    }
+
 }
