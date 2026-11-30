@@ -10,6 +10,7 @@ import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
 import pos.android.documents.closeReviewedAndroidCash
+import pos.android.documents.recordReviewedAndroidExpense
 import pos.android.documents.readAndroidExpenseEvidence
 import pos.android.storage.AndroidSqliteDriver
 import pos.data.*
@@ -71,6 +72,27 @@ class AndroidCashEvidenceParityTest {
         assertEquals(before,r.exportTenantSnapshot(t))
         val checked = r.closeReviewedAndroidCash(t,next.id,600,500,null,false)
         assertEquals(checked,r.closeReviewedAndroidCash(t,next.id,600,500,null,false))
+    }
+
+    @Test fun reviewedExpenseRejectsDrawerTurnoverAndCommittedRetryNeverDebitsTheNewDrawer() = fixture { r,t ->
+        val original = r.openCashShift(t,10000)
+        r.closeCashShift(t,original.id,10000)
+        val next = r.openCashShift(t,10000)
+        val before = r.exportTenantSnapshot(t)
+        assertThrows(IllegalArgumentException::class.java) { r.recordReviewedAndroidExpense(t,original.id,"Transport","Reviewed on old drawer",500,"stale-expense") }
+        assertEquals(before,r.exportTenantSnapshot(t))
+        val saved = r.recordReviewedAndroidExpense(t,next.id,"Transport","Actual delivery",500,"reviewed-expense")
+        assertEquals(9500L,r.expectedCash(t,next.id))
+        r.closeCashShift(t,next.id,9500)
+        val newest = r.openCashShift(t,7000)
+        val committed = r.exportTenantSnapshot(t)
+        assertEquals(saved,r.recordReviewedAndroidExpense(t,next.id,"Transport","Actual delivery",500,"reviewed-expense"))
+        assertEquals(committed,r.exportTenantSnapshot(t))
+        assertEquals(7000L,r.expectedCash(t,newest.id))
+        r.setPermissionCheck { _,p -> require(p!=StaffPermission.MANAGE_MONEY) }
+        assertThrows(IllegalArgumentException::class.java) { r.recordReviewedAndroidExpense(t,next.id,"Transport","Actual delivery",500,"reviewed-expense") }
+        r.setPermissionCheck(null)
+        assertEquals(committed,r.exportTenantSnapshot(t))
     }
 
     @Test fun nativeExpenseDocumentsFreezeBytesRetainOriginalRevisionsAndNeverMoveCash() = fixture { r,t ->

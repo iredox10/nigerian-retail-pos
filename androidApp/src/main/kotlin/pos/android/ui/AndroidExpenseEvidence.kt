@@ -141,8 +141,9 @@ private fun AndroidExpenseEvidenceSave(repo: PosRepository, tenantId: String, ex
             try {
                 withContext(Dispatchers.IO) {
                     repo.featureRead(tenantId, StaffPermission.MANAGE_MONEY) { Unit }
+                    val payload = frozen ?: repo.expenseAttachmentBytes(tenantId, expenseId, revision.version)
                     requireNotNull(resolver.openOutputStream(uri, "wt")) { "This document destination cannot be written." }.use { output ->
-                        output.write(requireNotNull(frozen) { "Choose Save original receipt again." }); output.flush()
+                        output.write(payload); output.flush()
                     }
                 }
                 notice = "Original receipt for revision ${revision.version} saved to the chosen document."

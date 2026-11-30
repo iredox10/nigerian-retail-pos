@@ -17,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import pos.android.documents.closeReviewedAndroidCash
+import pos.android.documents.recordReviewedAndroidExpense
 import pos.data.*
 import pos.domain.*
 import pos.ui.components.*
@@ -443,6 +444,8 @@ private fun AndroidMoneyAction(repo: PosRepository, tenantId: String, kind: Stri
     var denominations by rememberSaveable { mutableStateOf(false) }
     var countInputs by remember { mutableStateOf(emptyMap<Long, String>()) }
     var blind by rememberSaveable { mutableStateOf(false) }
+    val originalShiftId = remember(kind) { shift?.id }
+    var expenseReview by remember { mutableStateOf<String?>(null) }
     var closingReview by remember { mutableStateOf<Pair<String, Long>?>(null) }
     var reviewed by remember { mutableStateOf(false) }
     var confirmed by remember { mutableStateOf(false) }
@@ -462,6 +465,13 @@ private fun AndroidMoneyAction(repo: PosRepository, tenantId: String, kind: Stri
                     active.id to expectedCash(tenantId, active.id)
                 }
             }
+            if (kind == "expense") expenseReview = withContext(Dispatchers.IO) {
+                repo.featureRead(tenantId, StaffPermission.MANAGE_MONEY) {
+                    val active = requireNotNull(activeCashShift(tenantId)) { "This drawer is no longer open. Reopen Money." }
+                    require(active.id == originalShiftId) { "The active drawer changed. Reopen Money and review the expense again." }
+                    active.id
+                }
+            }
             reviewed = true
         }
         else {
@@ -473,7 +483,7 @@ private fun AndroidMoneyAction(repo: PosRepository, tenantId: String, kind: Stri
                         val checked = requireNotNull(closingReview) { "Review the cash count again." }
                         repo.closeReviewedAndroidCash(tenantId, checked.first, checked.second, value, count, blindCount)
                     }
-                    else -> repo.recordExpense(tenantId, category, description, value, operation)
+                    else -> repo.recordReviewedAndroidExpense(tenantId, requireNotNull(expenseReview) { "Review the expense again." }, category, description, value, operation)
                 }
             }
             saved()
