@@ -4,42 +4,57 @@ Requested 27 November 2026. This is the active full-scope checklist, superseding
 
 ## 1. Android everyday workflow parity
 
-30 November continuation: the parity editors, account/cash corrections, documents, help/practice/diagnostics, filters/scanning, cost/ageing and remaining label/CSV export source are implemented. The unchecked delivery rows below remain pending the expanded native/rendered acceptance run; they are not claims that source is still absent. See [ANDROID_PARITY_DELIVERY.md](ANDROID_PARITY_DELIVERY.md) and [BUILD_STATUS.md](BUILD_STATUS.md). Shared-core features and physical/accessibility acceptance stay separate.
+30 November continuation: bounded Android parity source workflows below are implemented with native repository/platform evidence. Source `a5ff8b1` passed 99 native cases per API 30/32/35 (297 executions, zero failures/skips) in run 46450699020, plus 19 Android JVM, 159 selected desktop output and 31 Python helper cases locally. The actual offline receipt/photo/tablet review retained 20 rendered captures. Those results do not complete the expanded 43-workflow rendered acceptance: its first attempt stopped before workflow UI on a stock-fixture assertion; the corrected follow-up run 46455937746 and later final-source validation remain pending. See [ANDROID_PARITY_DELIVERY.md](ANDROID_PARITY_DELIVERY.md), [ANDROID_FEATURE_PARITY.md](ANDROID_FEATURE_PARITY.md) and [BUILD_STATUS.md](BUILD_STATUS.md). Checked rows describe source completion and bounded native evidence; shared-core, physical, picker, accessibility and merchant acceptance remain separate.
 
 - [x] Reviewed CSV product import, template, bounded UTF-8 reading, row errors, duplicate checks and atomic application.
 - [x] Reviewed existing-catalogue CSV update/repricing with version checks and preserved history.
-- [ ] Complete native/rendered acceptance for the existing supplier edit/archive/restore and contact-history screens.
+- [x] Supplier edit/archive/restore and contact-history source workflows, with native version/history checks.
 - [x] Stable supplier and buying-pack selection during receiving.
-- [ ] Complete supplier receipt payment/return history, reviewed return posting and statement output; linked-account dated statements and reviewed CSV already exist.
-- [ ] Supplier credit-note creation, allocation/reversal/void and evidence.
+- [x] Supplier receipt payment/return history, reviewed return posting, stable-account and historical-name-only dated statements/CSV/PDF.
+- [x] Supplier credit-note creation, allocation/reversal/void and preserved financial history.
+- [ ] Shared-core additional supplier credit-note evidence attachments; do not equate supplier-invoice attachments with this feature.
 - [x] Purchase-order drafts, approval, partial receiving and discrepancies.
 - [x] Supplier invoice metadata and retained attachments.
 - [x] Multi-item saved stock-count sessions, approval/history/export.
-- [ ] Repacking recipe editing/posting, source cost and loss review.
-- [ ] Android price-list editing and explicit checkout application.
-- [ ] Android minimum-price editing/removal/history; checkout enforcement and manager approval already exist.
-- [ ] Android promotion editing and explicit line application; automatic stacking remains separate shared-core work.
-- [ ] Android variant-matrix creation and product family/label corrections; structured saved-matrix revisions remain shared-core work in section 3.
-- [ ] Android bundle-definition editing and history; reviewed whole-bundle cash sales already exist.
+- [x] Repacking recipe editing, review/posting and source-cost/history display using existing shared-core rules.
+- [ ] Shared-core yield/loss costing and multi-input allocation; existing repacking does not implement these rules.
+- [x] Android price-list editing and explicit checkout application.
+- [x] Android minimum-price editing/removal/history, checkout enforcement and manager approval.
+- [x] Android promotion editing and explicit line/basket discount application.
+- [ ] Shared-core automatic promotion stacking policies.
+- [x] Android variant-matrix creation and product family/label corrections with history.
+- [ ] Shared-core structured saved-matrix revisions; see section 3.
+- [x] Android bundle-definition editing/history and reviewed whole-bundle cash sales.
 - [x] Replenishment policy editing and stock analysis/export.
 - [x] Android product galleries and crop/rotate controls, including logo/receipt-artwork adjustment.
 - [x] Android reviewed bulk product-photo import.
 - [x] Customer profile editing/history and dated statements/CSV.
-- [ ] Android receipt repayment assignments and reasoned assignment reversals/history.
-- [ ] Android debt write-offs/reinstatement with account reconciliation and appropriate owner/manager authority.
-- [ ] Android owner contributions/drawings and actual-cash corrections/history.
-- [ ] Android opening/closing denomination sheets and saved-sheet viewing.
-- [ ] Android expense evidence selection, immutable replacement/removal/history and original-file export.
+- [x] Android receipt repayment assignments and reasoned assignment reversals/history.
+- [x] Android debt write-offs/reinstatement with account reconciliation and appropriate owner/manager authority.
+- [x] Android owner contributions/drawings and actual-cash corrections/history.
+- [x] Android opening/closing denomination sheets and saved-sheet viewing.
+- [x] Android expense evidence selection, immutable replacement/removal/history and original-file export.
 - [x] Date-range/product/staff/category reports and CSV output.
 - [x] Native PDF report output.
-- [ ] Android cash exchanges and reviewed credit returns, including prerequisite customer-account correction tools.
+- [x] Android cash exchanges and reviewed credit returns, including prerequisite customer-account correction tools.
 - [ ] Shared-core external-payment returns/refund reconciliation and noncash exchanges; these are not currently supported by the desktop/core return APIs. Provider work remains deferred under section 2.
-- [ ] Full receipt style/frame/accent/layout/artwork preview and rendering parity.
+- [x] Receipt style/frame/accent/layout/artwork controls, preview and native rendering source parity.
+- [ ] Full desktop/Android appearance comparison and physical printer/media acceptance.
 - [x] Confirmed removal of a selected unfinished held sale, preserving active/other drafts and financial records.
-- [ ] Android current/historical quotation exports and sales invoice/delivery/credit-note output.
+- [x] Android current/historical quotation exports and sales invoice/delivery/credit-note output.
 - [ ] Shared-core dispatch proof-image storage, history, restore validation and installed-app editors.
 - [x] Staff role/active changes, security audit and API30–32 approval/handover parity.
-- [ ] Offline help/practice, diagnostics and complete touch/accessibility/adaptive navigation.
+- [x] Offline searchable help, separate-process sample practice and measured/redacted diagnostics with reviewed export.
+- [x] Hierarchical Back behavior, selected navigation semantics and adaptive labeled navigation source.
+- [ ] Full touch/accessibility/adaptive-navigation acceptance, including TalkBack, large fonts and keyboard-only journeys.
+- [x] Opening-cost corrections/history, FIFO source ledger/CSV and configurable current/historical debt ageing.
+- [x] Stock/sales/activity search and inclusive WAT filters; reviewed activity export.
+- [x] Camera barcode preview decoding with explicit cancellation/unavailable states and code-text preservation.
+- [x] Barcode/price label PNG output and native print requests.
+- [x] Reviewed owner-money, purchase-order/delivery, stock-receipt/movement, low-stock and payment-assignment/correction CSV exports.
+- [ ] Complete expanded 43-workflow rendered acceptance on final source and retain actual passing captures/reports; current corrected rerun is pending.
+- [ ] Complete real system-picker/camera consent/export cancellation journeys, physical peripherals and physical-phone upgrade acceptance.
+- [ ] Complete merchant first-glance/task research; no merchant usability result is claimed.
 
 ## 2. Payment and external services
 
