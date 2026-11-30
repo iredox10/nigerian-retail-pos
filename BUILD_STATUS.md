@@ -2,6 +2,15 @@
 
 23 November 2026 · Orders, stock holds, promotions and purchasing
 
+## Android parity source and local build — 30 November 2026
+
+Five implementation agents, reused in bounded waves, added Android bundle/variant/repacking editors; pricing lists/minimums/promotions and checkout application; repayment assignment/correction and debt adjustments; cash exchanges and credit returns; supplier receipt/return/history and PDF statements; shared quotation/sale/customer document formatting and native exports; receipt styles/fonts/media; owner cash/count sheets/expense evidence; cost declarations/ageing; offline help, isolated practice, redacted diagnostics, barcode decoding and activity exports. Contextual navigation and selected-state semantics retain the five everyday destinations plus More. Core-only missing capabilities and deferred provider work remain unavailable.
+
+The local acceptance APK and instrumentation APK package successfully. **19 Android JVM tests, 159 desktop output cases and 24 Python driver checks pass**, with zero reported failures/errors/skips. **95 native cases compile but have not executed for this batch yet.** Actual merged manifests confirm that both generated QA fixtures are absent from the regular app; the production practice activity is non-exported in its own process/task. A D8 failure caused by an early return inside the Compose key block was corrected with ordinary conditional composition before the successful packaging pass.
+
+The updated CI matrix requires all 95 native cases on API 30/32/35, the existing 19-screen receipt/photo walkthrough and a new 36-screen workflow walkthrough with five reviewed writes plus actual practice entry/exit/cache cleanup. These emulator/rendered results are **pending**. No physical printer/scanner/camera, full system document picker, physical-phone upgrade, TalkBack/large-font/keyboard or merchant research is claimed. See ANDROID_PARITY_DELIVERY.md for the implementation and evidence checklist. No backend deployment or payment-provider activation was needed for these Android adapters.
+
+
 ## Completed three-API cloud and photo acceptance — 30 November 2026
 
 [Diagnostic run 46423662607](https://github.com/iredox10/nigerian-retail-pos/actions/runs/46423662607), source `7368d7e`, passed **all 52 native cases on each of API 30/32/35** (156 executions, zero failures/ignored/assumptions), including actual hosted-cloud registration, owner publication, image transfer, pairing, sync and revocation. Retained reports: [API 30](artifacts/cloud-acceptance/matrix-46423662607-api-30/native-results.json), [API 32](artifacts/cloud-acceptance/matrix-46423662607-api-32/native-results.json), [API 35](artifacts/cloud-acceptance/matrix-46423662607-api-35/native-results.json), [API 35 runner output](artifacts/cloud-acceptance/matrix-46423662607-api-35/native-results.log). Native reports were available before the offline walkthrough through the new small CI artifact.
