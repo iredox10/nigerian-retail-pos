@@ -2,6 +2,12 @@
 
 23 November 2026 · Orders, stock holds, promotions and purchasing
 
+## Android photo manager implementation — 30 November 2026
+
+The Android product-photo action now opens a contextual main/additional-photo manager, with up to six gallery views, retained image history and historical-image viewing. Reviewed replacement/removal uses the existing tenant/permission/version/idempotency guards. Native crop/rotation previews run away from the UI thread; stale previews cannot enable Apply, and nothing is stored until the photo change is explicitly saved. Shop logos and receipt artwork use the same adjustment controls. Gallery edits remain separate from the main image, stock, cash and completed receipts.
+
+Main/native-test sources compile locally; the final compile completed in **83 seconds**. Actual merged-manifest checks confirm the generated-image preview activity is absent from the regular app and present only in Retail POS QA. This fixture uses a separate process and in-memory shop; it opens no normal workspace or cloud coordinator. Five navigation-helper checks still pass. The new native gallery case checks add/retry/rotation/replacement/removal, duplicates, six-photo limit, stale/foreign/denied writes, rejected-asset rollback, main-photo/financial conservation and restore. The CI matrix now expects **50 cases per API** and an **18-screen** receipt/photo walkthrough. **Native execution and rendered acceptance for the photo continuation are pending**; no physical photo-picker, hardware or merchant research is claimed. Source `afca082`; follow-up evidence will be recorded here.
+
 ## Completed three-API acceptance — 28 November 2026
 
 The final [matrix run 46163661582](https://github.com/iredox10/nigerian-retail-pos/actions/runs/46163661582), source `742b4d1`, passed **all three jobs**, including **49 native cases per API 30/32/35 with zero failures, ignored tests or assumptions** (147 native executions), the expanded desktop data/output/security checks, Android JVM checks and five navigation-helper regressions. Actual native reports: [API 30](artifacts/cloud-acceptance/matrix-46163661582-api-30/native-results.json), [API 32](artifacts/cloud-acceptance/matrix-46163661582-api-32/native-results.json), [API 35](artifacts/cloud-acceptance/matrix-46163661582-api-35/native-results.json).

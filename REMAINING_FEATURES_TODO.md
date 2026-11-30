@@ -17,7 +17,8 @@ Requested 27 November 2026. This is the active full-scope checklist, superseding
 - [ ] Price-list, minimum-price and promotion editing/application.
 - [ ] Variant-matrix creation/editing and bundle-definition editing.
 - [x] Replenishment policy editing and stock analysis/export.
-- [ ] Product galleries, crop/rotate controls and bulk photos.
+- [ ] Android product galleries and crop/rotate controls, including logo/receipt-artwork adjustment.
+- [ ] Android reviewed bulk product-photo import.
 - [x] Customer profile editing/history and dated statements/CSV.
 - [ ] Repayment assignments/corrections and debt write-offs/reinstatement on Android.
 - [ ] Cash owner contributions/drawings/corrections, denomination sheets and expense evidence.
@@ -110,7 +111,7 @@ Live payment-provider work is deferred by the user on 27 November. Do not implem
 
 ## Current implementation batch
 
-Start with Android CSV migration, then supplier/purchasing and stock workflows. Reuse the desktop's tested repositories and existing light/teal visual roles. For every new workflow: load → explicit edit → review → authorized durable commit → saved result/history. Source reference: design/DESIGN_BRIEF.md, DESIGN_GUIDE.md, design/tokens.json and design/copy.json; form/copy decisions follow Refero's bundled craft guidance. Preserve existing local/cloud authorization boundaries.
+Current continuation: Android main/gallery photo management, crop/rotation and logo/receipt-artwork adjustment; the earlier CSV/purchasing/count/report wave now has cross-version native evidence. Reuse the desktop's tested repositories and existing light/teal visual roles. For every new workflow: load → explicit edit → review → authorized durable commit → saved result/history. Source reference: design/DESIGN_BRIEF.md, DESIGN_GUIDE.md, design/tokens.json and design/copy.json; form/copy decisions follow Refero's bundled craft guidance. Preserve existing local/cloud authorization boundaries.
 
 27 November checkpoint: the first implementation wave, customer editing/statements, supplier statements, buying rules and invoice evidence compile. Native execution and visual acceptance are still pending, so the corresponding tasks are intentionally unchecked. See BUILD_STATUS.md for the failed CI setup run and corrected runner configuration.
 
@@ -119,3 +120,5 @@ Start with Android CSV migration, then supplier/purchasing and stock workflows. 
 28 November setup preference: the user will configure Resend later. Complete and test configuration support without activating recovery or claiming inbox delivery before a verified sender/private credentials exist. Do not request the sender again while continuing unrelated work.
 
 28 November verified checkpoint: source `c45c66c` passed all 49 native cases on each of API 30/32/35 (147 executions), plus the real HTTP/PostgreSQL cloud and Windows CI jobs. Checked Android items above describe implemented, persisted workflows with source/test evidence; full SAF picker journeys, merchant usability, TalkBack and physical peripherals remain separate acceptance work. Heroku v10 is deployed and healthy, with email recovery explicitly unavailable until the user's later Resend setup. The final `742b4d1` matrix passed all three jobs and the 12-screen receipt walkthrough, including offline save/restart and restored design choices. See BUILD_STATUS.md and retained actual reports/screens.
+
+30 November photo checkpoint: main/gallery/history editors and shared image adjustments are source implemented and compile, with a new native gallery regression and QA-only rendered fixture. The photo task remains unchecked until the 50-case emulator matrix and expanded screenshot walkthrough complete. Bulk product-photo import is a separate remaining task; real photo-picker/merchant/hardware acceptance remains unperformed.
