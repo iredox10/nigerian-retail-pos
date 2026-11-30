@@ -11,6 +11,8 @@ import xml.etree.ElementTree as ET
 PACKAGE = 'ng.retailpos.android.acceptance'
 ACTIVITY = 'pos.android.qa.WorkflowPreviewActivity'
 PROCESS = PACKAGE + ':workflowqa'
+PRACTICE_ACTIVITY = 'pos.android.AndroidPracticeActivity'
+PRACTICE_PROCESS = PACKAGE + ':practice'
 SECTIONS = ('bundles', 'minimums', 'price-lists', 'promotions', 'variants', 'repacking',
             'customers', 'money', 'suppliers', 'quotations', 'sales', 'help', 'costs', 'ageing')
 
@@ -52,6 +54,9 @@ class WorkflowCapture:
         self.captures = []
         self.writes = []
         self.section = None
+        self.practice_phase = False
+        self.practice_verified = False
+        self.practice_cache_removed = False
         self.width, self.height = 720, 1280
 
     def call(self, *args):
@@ -60,8 +65,11 @@ class WorkflowCapture:
     def own_foreground(self):
         state = self.call('shell', 'dumpsys', 'activity', 'activities')
         resumed = [line for line in state.splitlines() if 'ResumedActivity' in line]
-        assert any(PACKAGE + '/' + ACTIVITY in line for line in resumed), 'Workflow QA activity is not foreground; no input or capture allowed'
-        assert self.call('shell', 'pidof', PROCESS), 'Isolated workflowqa process is absent'
+        activity, process = (PRACTICE_ACTIVITY, PRACTICE_PROCESS) if self.practice_phase else (ACTIVITY, PROCESS)
+        component = PACKAGE + '/' + activity
+        assert any(re.search(re.escape(component) + r'(?=[\s}])', line) for line in resumed), 'Expected isolated QA activity is not foreground; no input or capture allowed'
+        assert self.call('shell', 'pidof', process), 'Expected isolated QA process is absent: ' + process
+        return {'activity': activity, 'process': process}
 
     def tree(self):
         self.own_foreground()
@@ -124,14 +132,16 @@ class WorkflowCapture:
                 field = field_for_label(root, label)
                 if field is not None and self.visible(field) and rect(field)[3] - rect(field)[1] >= 56:
                     self.tap(field)
+                    focused = field_for_label(self.tree(), label)
+                    assert focused is not None and focused.attrib.get('focused') == 'true', 'Labelled QA field did not receive focus: ' + label
                     self.own_foreground()
                     self.call('shell', 'input', 'keyevent', 'KEYCODE_MOVE_END')
                     # Clearing via key events is supported on API 30 as well as newer emulators.
                     self.call('shell', 'input', 'keyevent', *(['KEYCODE_DEL'] * 160))
                     self.call('shell', 'input', 'text', value)
                     entered = self.tree()
-                    assert any(n.attrib.get('class') == 'android.widget.EditText' and
-                               any(value in text.replace(',', '') for text in labels(n)) for n in entered.iter('node')), 'Text was not entered into ' + label
+                    entered_field = field_for_label(entered, label)
+                    assert entered_field is not None and any(value == text.replace(',', '') for text in labels(entered_field)), 'Text was not entered into ' + label
                     self.hide_keyboard()
                     return
                 signature = tuple((labels(n), n.attrib.get('bounds')) for n in root.iter('node'))
@@ -145,15 +155,16 @@ class WorkflowCapture:
         self.find(text=expected, scroll=True)
         root = self.tree()
         assert any(expected in labels(n) for n in root.iter('node')), 'Expected workflow content missing'
-        self.own_foreground()
+        surface = self.own_foreground()
         image = subprocess.run(self.adb + ['exec-out', 'screencap', '-p'], capture_output=True, check=True, timeout=20).stdout
-        self.own_foreground()
+        assert self.own_foreground() == surface, 'QA surface changed during capture'
         assert image.startswith(b'\x89PNG\r\n\x1a\n'), 'Expected actual emulator PNG'
         (self.out / (name + '.png')).write_bytes(image)
         ET.ElementTree(root).write(self.out / (name + '.xml'), encoding='utf-8', xml_declaration=True)
-        self.captures.append({'name': name, 'section': self.section, 'visibleEvidence': expected})
+        self.captures.append({'name': name, 'section': self.section, 'visibleEvidence': expected, **surface})
 
     def open(self, section, title):
+        assert not self.practice_phase, 'Exit the explicitly authorized practice phase first'
         assert section in SECTIONS
         self.section = section
         # Only this acceptance package is stopped; ordinary app packages are never targeted.
@@ -162,6 +173,43 @@ class WorkflowCapture:
         time.sleep(.6)
         self.find(text='QA workflows · Not a real shop')
         self.capture(section, title)
+
+    def wait_for_own_surface(self):
+        for attempt in range(20):
+            try:
+                return self.own_foreground()
+            except AssertionError:
+                if attempt == 19:
+                    raise
+                time.sleep(.25)
+
+    def practice_from_help(self):
+        assert self.section == 'help' and not self.practice_phase
+        self.find(text='Help', scroll=True)
+        self.tap_text('Open practice shop')
+        self.practice_phase = True
+        self.wait_for_own_surface()
+        self.find(text='Practice—not real shop records')
+        self.find(text='Practice rice')
+        self.find(text='Practice soap')
+        sessions = self.call('shell', 'run-as', PACKAGE, 'ls', '-A', 'cache/practice')
+        assert sessions and all(re.fullmatch(r'session-[A-Za-z0-9_-]+', name) for name in sessions.splitlines()), 'Expected QA-only temporary practice session directories'
+        self.capture('help-practice-sample-goods', 'Practice—not real shop records')
+        self.tap_text('Exit practice')
+        self.practice_phase = False
+        self.wait_for_own_surface()
+        self.find(text='QA workflows · Not a real shop')
+        self.find(text='Help', scroll=True)
+        for attempt in range(20):
+            remaining = self.call('shell', 'run-as', PACKAGE, 'ls', '-A', 'cache/practice')
+            if not remaining:
+                break
+            if attempt == 19:
+                raise AssertionError('QA practice session directories were not removed after exit')
+            time.sleep(.25)
+        self.capture('help-after-practice-exit', 'Open practice shop')
+        self.practice_verified = True
+        self.practice_cache_removed = True
 
     def run(self):
         assert self.call('shell', 'getprop', 'ro.kernel.qemu') == '1', 'ADB target must report an emulator'
@@ -261,6 +309,8 @@ class WorkflowCapture:
         self.open('help', 'Help')
         self.tap_text('Read steps')
         self.capture('help-local-steps', 'Done')
+        self.tap_text('Done')
+        self.practice_from_help()
         self.open('costs', 'Stock value & costs')
         self.tap_text('View source ledger')
         self.capture('stock-cost-source-ledger', 'Stock cost source ledger')
@@ -277,22 +327,26 @@ class WorkflowCapture:
             'screens': self.captures, 'reviewedWritesVerifiedByVisibleHistory': self.writes,
             'fullMerchantUsabilityResearch': False, 'physicalDeviceAcceptance': False,
             'documentPickerJourneysVerified': False,
+            'productionPracticeEntryAndExitVerified': self.practice_verified,
+            'practiceCacheSessionRemovedAfterExit': self.practice_cache_removed,
         }
         (self.out / 'review.json').write_text(json.dumps(metadata, indent=2) + '\n')
         print(f'Captured {len(self.captures)} actual offline workflow QA screens and {len(self.writes)} reviewed writes.')
 
     def retain_failure(self):
-        # Never capture a launcher, picker, other app, or even the ordinary QA activity.
+        # Only the exact surface/process authorized for this phase can be captured.
+        failure_surface = None
         try:
             root = self.tree()
-            self.own_foreground()
+            surface = self.own_foreground()
             image = subprocess.run(self.adb + ['exec-out', 'screencap', '-p'], capture_output=True, check=True, timeout=20).stdout
-            self.own_foreground()
+            assert self.own_foreground() == surface, 'QA surface changed during failure capture'
             (self.out / 'failure-screen.png').write_bytes(image)
             ET.ElementTree(root).write(self.out / 'failure-ui.xml', encoding='utf-8', xml_declaration=True)
+            failure_surface = surface
         except Exception:
             pass
-        (self.out / 'failure-progress.json').write_text(json.dumps({'section': self.section, 'captures': self.captures, 'writes': self.writes}, indent=2) + '\n')
+        (self.out / 'failure-progress.json').write_text(json.dumps({'section': self.section, 'failureSurface': failure_surface, 'captures': self.captures, 'writes': self.writes}, indent=2) + '\n')
 
 
 def main():
