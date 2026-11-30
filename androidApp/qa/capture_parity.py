@@ -121,6 +121,7 @@ call('shell','svc','data','disable')
 tap_text('More')
 for action, title, filename in [
     ('CSV import','Import CSV items','csv-import'),
+    ('Import product photos','Import product photos','bulk-product-photos'),
     ('Suppliers','Suppliers','suppliers'),
     ('Purchase orders','Purchase orders','purchase-orders'),
     ('Stock counts','Stock counts','stock-counts'),
@@ -187,14 +188,16 @@ def photo_reason(reason):
         fields=[n for n in nodes() if n.attrib.get('class')=='android.widget.EditText']
         assert len(fields)==1, 'Expected just the image-change reason field'
         bounds=list(map(int,re.findall(r'\d+',fields[0].attrib['bounds'])))
-        if fields[0].attrib.get('enabled')=='true' and bounds[1]>=300 and bounds[3]<=1000 and bounds[3]>bounds[1]:
+        viewports=[list(map(int,re.findall(r'\d+',n.attrib['bounds']))) for n in nodes() if n.attrib.get('scrollable')=='true']
+        viewport=next((v for v in viewports if v[0]<=bounds[0] and v[2]>=bounds[2] and v[1]<=bounds[1]<v[3]),None)
+        if fields[0].attrib.get('enabled')=='true' and viewport and bounds[3]<=viewport[3] and bounds[3]-bounds[1]>=56:
             break
         own_foreground()
         has_rect=bounds[2]>bounds[0] and bounds[3]>bounds[1]
-        start,end=('650','900') if has_rect and bounds[1]<300 else ('900','650')
+        start,end=('650','900') if has_rect and viewport is None and bounds[1]<300 else ('900','650')
         call('shell','input','swipe','360',start,'360',end,'600')
         time.sleep(.5)
-    else: raise AssertionError('Image reason field was not fully visible above dialog actions')
+    else: raise AssertionError('Image reason field was not usable within the dialog viewport')
     tap(fields[0])
     assert any(n.attrib.get('class')=='android.widget.EditText' and n.attrib.get('focused')=='true' for n in nodes()), 'Image reason field did not receive focus'
     call('shell','input','text',reason)
@@ -228,5 +231,5 @@ tap_text('Stock')
 screenshot('shop-after-photo-sample','No matching items')
 assert any(n.attrib.get('text')=='CIParityShop' for n in nodes()), 'The normal sample shop was not retained'
 assert not any('QA sample product' in n.attrib.get('text','') for n in nodes()), 'Photo fixture leaked into the shop'
-(out/'review.json').write_text(json.dumps({'device':serial,'qaPackage':package,'sampleShopOnly':True,'offlineScreensCaptured':18,'receiptDesignPersistedAfterRestart':True,'receiptDesignPdfPreviewCaptured':True,'mainPhotoRotationSaved':True,'galleryPhotoEditedAndRemovedWithHistory':True,'photoFixtureKeptOutOfNormalShop':True,'fullMerchantUsabilityResearch':False,'csvPickerImportJourneyVerified':False,'photoPickerJourneyVerified':False},indent=2)+'\n')
+(out/'review.json').write_text(json.dumps({'device':serial,'qaPackage':package,'sampleShopOnly':True,'offlineScreensCaptured':19,'receiptDesignPersistedAfterRestart':True,'receiptDesignPdfPreviewCaptured':True,'mainPhotoRotationSaved':True,'galleryPhotoEditedAndRemovedWithHistory':True,'photoFixtureKeptOutOfNormalShop':True,'fullMerchantUsabilityResearch':False,'csvPickerImportJourneyVerified':False,'photoPickerJourneyVerified':False},indent=2)+'\n')
 print('Captured eighteen actual QA screens with offline receipt and photo workflows; merchant research and full picker journeys remain separate.')

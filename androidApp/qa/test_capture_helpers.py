@@ -51,14 +51,12 @@ class ToolSearchTest(unittest.TestCase):
         with self.assertRaises(AssertionError): scope['tap_text']('Shop & receipt details')
         tap.assert_not_called(); scope['call'].assert_not_called()
 
-if __name__ == '__main__': unittest.main()
-
 class PhotoReasonFocusTest(unittest.TestCase):
-    def make_scope(self, movable=True, accepts_text=True, clipped=False):
+    def make_scope(self, movable=True, accepts_text=True, clipped=False, bottom_field=False):
         state={'visible': False, 'focused': False, 'text': ''}
         def nodes():
-            bounds='[120,500][598,600]' if state['visible'] else ('[0,0][0,0]' if clipped else '[120,1100][598,1200]')
-            return [types.SimpleNamespace(attrib={'class':'android.widget.EditText','bounds':bounds,'enabled':'true','focused':str(state['focused']).lower(),'text':state['text']})]
+            bounds=('[122,972][598,1070]' if bottom_field else '[122,500][598,600]') if state['visible'] else ('[0,0][0,0]' if clipped else '[122,1100][598,1200]')
+            return [types.SimpleNamespace(attrib={'scrollable':'true','bounds':'[122,168][598,1070]'}),types.SimpleNamespace(attrib={'class':'android.widget.EditText','bounds':bounds,'enabled':'true','focused':str(state['focused']).lower(),'text':state['text']})]
         def call(*args):
             if args[:3]==('shell','input','swipe') and movable and args[4]=='900': state['visible']=True
             if args[:3]==('shell','input','text') and accepts_text: state['text']=args[3]
@@ -90,3 +88,10 @@ class PhotoReasonFocusTest(unittest.TestCase):
         scope=self.make_scope(accepts_text=False)
         with self.assertRaises(AssertionError):scope['photo_reason']('QA-photo-change')
         scope['hide_keyboard'].assert_not_called()
+
+    def test_reason_at_actual_dialog_bottom_is_usable(self):
+        scope=self.make_scope(bottom_field=True)
+        scope['photo_reason']('QA-photo-change')
+        scope['tap'].assert_called_once();scope['hide_keyboard'].assert_called_once()
+
+if __name__ == '__main__': unittest.main()
