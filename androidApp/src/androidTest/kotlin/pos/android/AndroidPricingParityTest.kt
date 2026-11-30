@@ -43,8 +43,11 @@ class AndroidPricingParityTest {
         val payment=reviewSellPayment(draft,decoded,false)
         val sale=repo.checkout(shop,decoded,payment.cashMinor,customer.id,draft.operationId,cashGivenMinor=payment.cashGivenMinor)
         assertEquals(761L,sale.changeMinor)
+        val persisted=repo.sales(shop).single()
+        assertEquals(sale.totalMinor,persisted.totalMinor)
+        assertEquals(sale.cashGivenMinor,persisted.cashGivenMinor)
         val snapshot=repo.exportTenantSnapshot(shop)
-        assertEquals(sale,repo.checkout(shop,decoded,payment.cashMinor,customer.id,draft.operationId,cashGivenMinor=payment.cashGivenMinor))
+        assertEquals(persisted,repo.checkout(shop,decoded,payment.cashMinor,customer.id,draft.operationId,cashGivenMinor=payment.cashGivenMinor))
         assertEquals(snapshot,repo.exportTenantSnapshot(shop))
         assertEquals(3339L,repo.expectedCash(shop,shift.id))
         assertEquals(8625L,repo.products(shop).single {it.id==rice.id}.exactStockScaled)
@@ -54,7 +57,7 @@ class AndroidPricingParityTest {
         repo.savePriceList(shop,"ada",details,archive.version,"Restore Ada pricing","list-restore")
         val restored=repo.restoreTenantSnapshot(repo.exportTenantSnapshot(shop),"Recovered pricing")
         assertEquals(3,repo.priceListHistory(restored.id,"ada").size)
-        assertEquals(sale.totalMinor,repo.sales(restored.id).single().totalMinor)
+        assertEquals(persisted.copy(tenantId=restored.id,lines=persisted.lines.map {it.copy(product=it.product.copy(tenantId=restored.id))}),repo.sales(restored.id).single())
         assertEquals(sale.lines.map {it.discountReason},repo.sales(restored.id).single().lines.map {it.discountReason})
     }
 
@@ -114,7 +117,12 @@ class AndroidPricingParityTest {
         val draft=sellDraftWithPricing(SaleDraft("","promo-sale","13"),listOf(promoted))
         val lines=sellDraftLines(draft,listOf(item),listOf(pack))
         val sale=repo.checkout(shop,lines,1239,operationId=draft.operationId,cashGivenMinor=1300)
-        assertEquals(sale,repo.checkout(shop,lines,1239,operationId=draft.operationId,cashGivenMinor=1300))
+        val persisted=repo.sales(shop).single()
+        assertEquals(sale.totalMinor,persisted.totalMinor)
+        assertEquals(sale.cashGivenMinor,persisted.cashGivenMinor)
+        val savedSnapshot=repo.exportTenantSnapshot(shop)
+        assertEquals(persisted,repo.checkout(shop,lines,1239,operationId=draft.operationId,cashGivenMinor=1300))
+        assertEquals(savedSnapshot,repo.exportTenantSnapshot(shop))
         assertEquals(1L,repo.promotions(shop).single().sales)
         assertTrue(repo.quotePromotions(shop,listOf(raw)).isEmpty())
         val archived=repo.savePromotion(shop,"measured",terms.copy(archived=true),1,"Stop promotion","promo-archive")
@@ -123,6 +131,7 @@ class AndroidPricingParityTest {
         assertEquals(3,repo.promotionHistory(restored.id,"measured").size)
         assertEquals(1L,repo.promotions(restored.id).single().sales)
         assertEquals(1239L,repo.sales(restored.id).single().totalMinor)
+        assertEquals(persisted.copy(tenantId=restored.id,lines=persisted.lines.map {it.copy(product=it.product.copy(tenantId=restored.id))}),repo.sales(restored.id).single())
         assertEquals(1L,PromotionSource.decode(repo.sales(restored.id).single().lines.single().discountReason!!)!!.version)
     }
 
