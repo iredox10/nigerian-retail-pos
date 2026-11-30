@@ -1,6 +1,7 @@
 package pos.android.ui
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -12,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -138,7 +140,7 @@ fun AndroidSellScreen(
             NeutralButton("New sale", {
                 try { storeResult.getOrThrow().clear(sale.id); resetAfterClear() }
                 catch (failure: Exception) { error = "Sale saved. The old basket could not be cleared: ${failure.message.orEmpty()}" }
-            }, Modifier.fillMaxWidth())
+            }, Modifier.fillMaxWidth().heightIn(min=48.dp))
             error?.let { InlineNotice("Sale remains saved", it, NoticeTone.Warning) }
         }
     }
@@ -187,7 +189,7 @@ fun AndroidSellScreen(
             if (lineResult.isFailure && draft.cart.isNotEmpty()) NeutralButton("Discard this unfinished basket", {
                 try { storeResult.getOrThrow().clear(draft.operationId); resetAfterClear() }
                 catch (failure: Exception) { error = failure.message }
-            })
+            },modifier=Modifier.heightIn(min=48.dp))
             val enabled = loadError == null && lineResult.isSuccess && totalResult.isSuccess && !busy
             val browser: @Composable (Modifier) -> Unit = { modifier ->
                 Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -196,12 +198,12 @@ fun AndroidSellScreen(
                         placeholder = { Text("Name, SKU or barcode") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                         enabled = !busy, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = { if (enabled) addBarcode() }))
-                    if (search.isNotBlank()) NeutralButton("Add matching barcode", { addBarcode() }, enabled = enabled)
-                    NeutralButton(if(scanner.first) "Reading barcode…" else "Scan product barcode",scanner.second,Modifier.fillMaxWidth(),enabled=enabled && !scanner.first)
+                    if (search.isNotBlank()) NeutralButton("Add matching barcode", { addBarcode() }, enabled = enabled,modifier=Modifier.heightIn(min=48.dp))
+                    NeutralButton(if(scanner.first) "Reading barcode…" else "Scan product barcode",scanner.second,Modifier.fillMaxWidth().heightIn(min=48.dp),enabled=enabled && !scanner.first)
                     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                         listOf("all" to "All items","favourites" to "Favourites","frequent" to "Frequent items").forEach {(mode,label) ->FilterChip(catalogueMode==mode,{catalogueMode=mode},label={Text(label)})}
                         Box {
-                            NeutralButton(category ?: "All categories",{categoryMenu=true})
+                            NeutralButton(category ?: "All categories",{categoryMenu=true},modifier=Modifier.heightIn(min=48.dp))
                             DropdownMenu(categoryMenu,{categoryMenu=false}) {
                                 DropdownMenuItem({Text("All categories")},{category=null;categoryMenu=false})
                                 products.mapNotNull {it.category}.distinct().sorted().forEach {value ->DropdownMenuItem({Text(value)},{category=value;categoryMenu=false})}
@@ -218,14 +220,14 @@ fun AndroidSellScreen(
                         if (visible.isEmpty() && (catalogueMode!="frequent" || frequent?.isSuccess==true)) item { EmptyState("No matching items", "Try another name, clear filters or add goods under Stock.") }
                         items(visible, key = { it.id }) { product ->
                             Surface(shape = MaterialTheme.shapes.medium, tonalElevation = 1.dp) {
-                                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     AndroidProductPicture(repo, tenantId, product.id, revision)
                                     Text(product.name, style = MaterialTheme.typography.titleMedium)
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                         Text("${money(product.priceMinor)} / ${product.unit}")
                                     }
                                     Text("${quantityLabel(product.unreservedStock(reservations.getOrDefault(emptyMap())[product.id] ?: 0L), product.quantityPrecision)} ${product.unit} available", style = MaterialTheme.typography.bodySmall)
-                                    NeutralButton("Add to sale", { adding = product }, Modifier.fillMaxWidth(), enabled = enabled)
+                                    NeutralButton("Add to sale", { adding = product }, Modifier.fillMaxWidth().heightIn(min=48.dp), enabled = enabled)
                                 }
                             }
                         }
@@ -245,15 +247,15 @@ fun AndroidSellScreen(
                         if(lines.isNotEmpty()) item {
                             TextButton({pricingCustomer=true},enabled=enabled) {Text(customers.getOrNull()?.find {it.id==draft.customerId}?.name ?: "Add customer")}
                             if(allowDiscounts) {
-                                OutlinedButton({selectingPrices=true},Modifier.fillMaxWidth(),enabled=enabled) {Text("Review price-list prices")}
-                                OutlinedButton({editingBasket=true},Modifier.fillMaxWidth(),enabled=enabled) {Text(if(draft.basketDiscount==null) "Discount this whole sale" else "Review basket discount")}
+                                OutlinedButton({selectingPrices=true},Modifier.fillMaxWidth().heightIn(min=48.dp),enabled=enabled) {Text("Review price-list prices")}
+                                OutlinedButton({editingBasket=true},Modifier.fillMaxWidth().heightIn(min=48.dp),enabled=enabled) {Text(if(draft.basketDiscount==null) "Discount this whole sale" else "Review basket discount")}
                             }
                             if(draft.basketDiscount!=null)LabelValueRow("Basket discount",money(lines.sumOf {it.basketDiscountMinor}))
                         }
                         if (lines.isEmpty()) item { EmptyState("No items yet", "Choose an item to start this sale.") }
                         items(lines, key = { it.key }) { line ->
                             Surface(shape = MaterialTheme.shapes.medium, tonalElevation = 1.dp) {
-                                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Text(line.product.name, style = MaterialTheme.typography.titleMedium)
                                     LabelValueRow("${line.quantityLabel} ${line.sellingUnit} × ${money(line.netUnitPriceMinor)}", money(line.totalMinor))
                                     if(line.discountPerUnitMinor>0) {
@@ -312,7 +314,7 @@ fun AndroidSellScreen(
                                         approvalRefresh++; reviewed = null; error = null
                                     }
                                 } catch (failure: Exception) { error = failure.message ?: "Price approval could not be requested." }
-                            }, Modifier.fillMaxWidth(), enabled = enabled && lines.isNotEmpty())
+                            }, Modifier.fillMaxWidth().heightIn(min=48.dp), enabled = enabled && lines.isNotEmpty())
                         else Text("This sale needs a separate manager price approval. Remove its discounts or request an authorized sign-in.", color = MaterialTheme.colorScheme.error)
                     }
                     if (validApproval != null) Text("Price approval ready for this sale", style = MaterialTheme.typography.bodySmall)
@@ -326,14 +328,14 @@ fun AndroidSellScreen(
                                 } else finish(requireNotNull(reviewed))
                             } catch (failure: Exception) { error = failure.message ?: "Review the payment details." }
                         }, Modifier.fillMaxWidth(), enabled && lines.isNotEmpty())
-                        NeutralButton("Back to items", { stage = if (tablet) "items" else "basket"; reviewed = null }, Modifier.fillMaxWidth(), enabled = !busy)
+                        NeutralButton("Back to items", { stage = if (tablet) "items" else "basket"; reviewed = null }, Modifier.fillMaxWidth().heightIn(min=48.dp), enabled = !busy)
                     } else {
                         PosButton("Take payment", { stage = "payment"; reviewed = null }, Modifier.fillMaxWidth(), enabled && lines.isNotEmpty())
-                        if (!tablet) NeutralButton("Choose more items", { stage = "items" }, Modifier.fillMaxWidth(), enabled = !busy)
+                        if (!tablet) NeutralButton("Choose more items", { stage = "items" }, Modifier.fillMaxWidth().heightIn(min=48.dp), enabled = !busy)
                     }
                 }
             }
-            if (tablet) Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            if (tablet) Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 browser(Modifier.weight(1f).fillMaxHeight())
                 salePanel(Modifier.weight(1f).fillMaxHeight())
             } else if (stage == "items") {
@@ -401,7 +403,7 @@ fun AndroidSellScreen(
                     try { draft = storeResult.getOrThrow().resume(saved.id); stage = "basket"; reviewed = null; heldOpen = false; revision++
                         acknowledged = false; approvalId = null; approvalFingerprint = null; approvalRefresh++ }
                     catch (failure: Exception) { error = failure.message }
-                }, enabled = draft.cart.isEmpty())
+                }, enabled = draft.cart.isEmpty(),modifier=Modifier.heightIn(min=48.dp))
                 OutlinedButton(onClick = { removingHeld = saved; error = null }) { Text("Remove unfinished sale") }
             }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -443,8 +445,8 @@ private fun SellPaymentFields(draft: SaleDraft, customers: List<Customer>, busy:
             PosTextField(draft.externalAccount, { update(draft.copy(externalAccount = it)) }, "Receiving account / terminal label", enabled = !busy)
             InlineNotice(if (draft.externalMethod == "transfer") "Transfer not confirmed" else "Card payment not confirmed",
                 "This app has not confirmed that the money arrived. Only continue if you checked the receiving account yourself.", NoticeTone.Warning)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(acknowledged, { acknowledge(it) }, enabled = !busy)
+            Row(Modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(value=acknowledged,enabled=!busy,role=Role.Checkbox,onValueChange=acknowledge),verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(acknowledged, onCheckedChange=null, enabled = !busy)
                 Text("Record without bank confirmation", Modifier.weight(1f))
             }
         }
@@ -454,7 +456,7 @@ private fun SellPaymentFields(draft: SaleDraft, customers: List<Customer>, busy:
             var menu by remember { mutableStateOf(false) }
             Text("Who will pay the balance?", style = MaterialTheme.typography.titleMedium)
             Box {
-                NeutralButton(customers.firstOrNull { it.id == draft.customerId }?.name ?: "Choose customer", { menu = true }, enabled = !busy)
+                NeutralButton(customers.firstOrNull { it.id == draft.customerId }?.name ?: "Choose customer", { menu = true }, enabled = !busy,modifier=Modifier.heightIn(min=48.dp))
                 DropdownMenu(menu, { menu = false }) {
                     customers.forEach { customer -> DropdownMenuItem(text = { Text(customer.name) }, onClick = {
                         update(draft.copy(customerId = customer.id)); menu = false
@@ -495,7 +497,7 @@ private fun SellItemDialog(product: Product, units: List<SellingUnit>, previous:
             Text(product.name, style = MaterialTheme.typography.titleLarge)
             Text("How are you selling it?", style = MaterialTheme.typography.labelLarge)
             Box {
-                NeutralButton(unit?.name ?: product.unit, { menu = true })
+                NeutralButton(unit?.name ?: product.unit, { menu = true },modifier=Modifier.heightIn(min=48.dp))
                 DropdownMenu(menu, { menu = false }) {
                     DropdownMenuItem(text = { Text("${product.unit} · ${money(product.priceMinor)}") }, onClick = { unitId = null; menu = false; error = null })
                     units.filterNot { it.archived }.forEach { pack -> DropdownMenuItem(text = { Text("${pack.name} · ${pack.baseUnitsPerUnit} ${pack.baseUnit} · ${money(pack.priceMinor)}") },
@@ -506,8 +508,8 @@ private fun SellItemDialog(product: Product, units: List<SellingUnit>, previous:
             OutlinedTextField(quantity, { quantity = it }, label = { Text("Quantity in ${unit?.name ?: product.unit}") },
                 singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = if (precision == 0) KeyboardType.Number else KeyboardType.Decimal))
             LabelValueRow("Normal price per ${unit?.name ?: product.unit}", money(price))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(discounting, { discounting = it })
+            Row(Modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(value=discounting,role=Role.Checkbox,onValueChange={discounting=it}),verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(discounting, onCheckedChange=null)
                 Text("Change agreed price", Modifier.weight(1f))
             }
             if (discounting) {

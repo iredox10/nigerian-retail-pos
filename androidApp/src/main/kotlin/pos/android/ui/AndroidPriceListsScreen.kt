@@ -41,12 +41,12 @@ fun AndroidPriceListsScreen(repo:PosRepository,tenantId:String,onChanged:()->Uni
         val lists=loaded.getOrDefault(emptyList()).filter {it.details.name.contains(search,true) || it.details.kind.label.contains(search,true)}
         LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             if(lists.isEmpty() && loadState?.isSuccess==true) item {EmptyState("No matching price lists","Create a list, choose goods and add the quantity needed for each price.")}
-            items(lists,key={it.id}) {list ->Surface(shape=MaterialTheme.shapes.medium) {Column(Modifier.fillMaxWidth().padding(20.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            items(lists,key={it.id}) {list ->Surface(shape=MaterialTheme.shapes.medium) {Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
                     Text(list.details.name,Modifier.fillMaxWidth(),style=MaterialTheme.typography.titleLarge)
                     StatusPill(if(list.details.archived) "Archived" else list.details.kind.label,NoticeTone.Neutral)
-                    NeutralButton("Edit list",{selected=list;editing=true})
-                    NeutralButton("History",{history=list})
+                    NeutralButton("Edit list",{selected=list;editing=true},modifier=Modifier.heightIn(min=48.dp))
+                    NeutralButton("History",{history=list},modifier=Modifier.heightIn(min=48.dp))
                 }
                 Text("${list.details.tiers.size} quantity price(s) · Revision ${list.version} · ${list.updatedAt}",style=MaterialTheme.typography.bodySmall)
                 list.details.customerId?.let {Text("Customer account: $it",style=MaterialTheme.typography.bodySmall)}
@@ -119,15 +119,15 @@ private fun PriceListEditor(repo:PosRepository,tenantId:String,existing:PriceLis
         PosTextField(name,{name=it},"List name")
         Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {PriceListKind.entries.forEach {option ->FilterChip(kind==option,{kind=option;if(option!=PriceListKind.CUSTOMER) customerId=null},label={Text(option.label)})}}
         if(kind==PriceListKind.CUSTOMER) Box {
-            NeutralButton(customers.find {it.id==customerId}?.name ?: "Choose customer",{customerMenu=true})
+            NeutralButton(customers.find {it.id==customerId}?.name ?: "Choose customer",{customerMenu=true},modifier=Modifier.heightIn(min=48.dp))
             DropdownMenu(customerMenu,{customerMenu=false},modifier=Modifier.heightIn(max=280.dp)) {customers.forEach {customer ->DropdownMenuItem(text={Text(customer.name)},onClick={customerId=customer.id;customerMenu=false})}}
         }
         if(existing!=null) OperationsCheck(archived,{archived=it},"Archive list · Clear to restore for new sales")
         HorizontalDivider();Text("Add a quantity price",style=MaterialTheme.typography.titleMedium)
         PosTextField(itemSearch,{itemSearch=it},"Find goods",hint="Name or barcode")
-        Box {NeutralButton(product?.name ?: "Choose item",{itemMenu=true});DropdownMenu(itemMenu,{itemMenu=false},modifier=Modifier.heightIn(max=250.dp)) {goods.filter {!it.archived && it.matchesCatalogueSearch(itemSearch)}.forEach {item ->DropdownMenuItem(text={Text(item.name)},onClick={productId=item.id;unitId=null;itemMenu=false})}}}
+        Box {NeutralButton(product?.name ?: "Choose item",{itemMenu=true},modifier=Modifier.heightIn(min=48.dp));DropdownMenu(itemMenu,{itemMenu=false},modifier=Modifier.heightIn(max=250.dp)) {goods.filter {!it.archived && it.matchesCatalogueSearch(itemSearch)}.forEach {item ->DropdownMenuItem(text={Text(item.name)},onClick={productId=item.id;unitId=null;itemMenu=false})}}}
         product?.let {item ->
-            Box {NeutralButton("Selling unit: ${unit?.name ?: item.unit}",{unitMenu=true});DropdownMenu(unitMenu,{unitMenu=false}) {
+            Box {NeutralButton("Selling unit: ${unit?.name ?: item.unit}",{unitMenu=true},modifier=Modifier.heightIn(min=48.dp));DropdownMenu(unitMenu,{unitMenu=false}) {
                 DropdownMenuItem(text={Text(item.unit)},onClick={unitId=null;unitMenu=false})
                 units.filter {it.productId==item.id && !it.archived}.forEach {pack ->DropdownMenuItem(text={Text(pack.name)},onClick={unitId=pack.id;unitMenu=false})}
             }}
@@ -144,7 +144,7 @@ private fun PriceListEditor(repo:PosRepository,tenantId:String,existing:PriceLis
                     PriceListDetails(name.trim().ifBlank {"Draft"},if(kind==PriceListKind.CUSTOMER && customerId==null) PriceListKind.WHOLESALE else kind,customerId,tier.let {tiers.toList()+it},archived)
                     tiers+=tier;quantity="";price="";error=null
                 } catch(e:Exception) {error=e.message}
-            })
+            },modifier=Modifier.heightIn(min=48.dp))
         }
         Text("${tiers.size} quantity price(s)",style=MaterialTheme.typography.titleMedium)
         tiers.toList().forEach {tier ->Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {Text(tierLabel(tier));TextButton({tiers.remove(tier)}) {Text("Remove this quantity price")}}}

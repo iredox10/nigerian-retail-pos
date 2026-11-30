@@ -67,7 +67,7 @@ fun AndroidPromotionsScreen(repo: PosRepository, tenantId: String, onChanged: ()
                     else -> "Available"
                 }
                 Surface(shape = MaterialTheme.shapes.medium) {
-                    Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Text(terms.name, Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleLarge)
                             StatusPill(state, NoticeTone.Neutral)
@@ -78,9 +78,9 @@ fun AndroidPromotionsScreen(repo: PosRepository, tenantId: String, onChanged: ()
                             style = MaterialTheme.typography.bodyMedium)
                         Text("${terms.from} to ${terms.through} · WAT · ${usage.sales}${terms.maximumSales?.let { " of $it" }.orEmpty()} sales",
                             style = MaterialTheme.typography.bodySmall)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            NeutralButton("Edit promotion", { selected = promotion; editing = true })
-                            NeutralButton("History", { history = promotion })
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            NeutralButton("Edit promotion", { selected = promotion; editing = true },modifier=Modifier.heightIn(min=48.dp))
+                            NeutralButton("History", { history = promotion },modifier=Modifier.heightIn(min=48.dp))
                         }
                     }
                 }
@@ -186,7 +186,7 @@ private fun PromotionEditor(
                 PosTextField(name, { name = it }, "Promotion name")
                 PosTextField(query, { query = it }, "Find an item", hint = "Name, SKU or barcode")
                 Box {
-                    NeutralButton(product?.name ?: "Choose item", { itemMenu = true })
+                    NeutralButton(product?.name ?: "Choose item", { itemMenu = true },modifier=Modifier.heightIn(min=48.dp))
                     DropdownMenu(itemMenu, { itemMenu = false }, Modifier.heightIn(max = 230.dp)) {
                         products.filter { !it.archived && it.matchesCatalogueSearch(query) }.forEach { item ->
                             DropdownMenuItem({ Text(item.name) }, {
@@ -200,7 +200,7 @@ private fun PromotionEditor(
                 }
                 product?.let { item ->
                     Box {
-                        NeutralButton("Sell as $unitName", { unitMenu = true })
+                        NeutralButton("Sell as $unitName", { unitMenu = true },modifier=Modifier.heightIn(min=48.dp))
                         DropdownMenu(unitMenu, { unitMenu = false }) {
                             DropdownMenuItem({ Text(item.unit) }, { unitId = null; quantity = "1"; unitMenu = false })
                             units.filter { it.productId == item.id && !it.archived }.forEach { pack ->

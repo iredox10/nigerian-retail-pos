@@ -95,14 +95,14 @@ fun AndroidActivityHistoryScreen(repo:PosRepository,tenantId:String)=key(tenantI
         }
         item {
             Box {
-                NeutralButton(kind?.let(::androidActivityLabel) ?: "All actions",{kindMenu=true},enabled=!busy)
+                NeutralButton(kind?.let(::androidActivityLabel) ?: "All actions",{kindMenu=true},enabled=!busy,modifier=Modifier.heightIn(min=48.dp))
                 DropdownMenu(kindMenu,{kindMenu=false},Modifier.heightIn(max=280.dp)) {
                     DropdownMenuItem({Text("All actions")},{kind=null;kindMenu=false;edited()})
                     loaded?.getOrNull().orEmpty().map {it.kind}.distinct().sorted().forEach {value ->DropdownMenuItem({Text(androidActivityLabel(value))},{kind=value;kindMenu=false;edited()})}
                 }
             }
             TextButton({query="";kind=null;from="";through="";edited()},enabled=!busy) {Text("Clear filters")}
-            NeutralButton("Refresh activity",{revision++;edited()},Modifier.fillMaxWidth(),enabled=!busy)
+            NeutralButton("Refresh activity",{revision++;edited()},Modifier.fillMaxWidth().heightIn(min=48.dp),enabled=!busy)
         }
         item {OperationsLoadState(loaded,"activity history",{revision++})}
         selected.exceptionOrNull()?.let {failure ->item {InlineNotice("Review activity dates",failure.message ?: "Use YYYY-MM-DD dates.",NoticeTone.Warning)}}
