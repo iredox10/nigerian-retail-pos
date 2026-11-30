@@ -6,28 +6,36 @@ Requested 27 November 2026. This is the active full-scope checklist, superseding
 
 - [x] Reviewed CSV product import, template, bounded UTF-8 reading, row errors, duplicate checks and atomic application.
 - [x] Reviewed existing-catalogue CSV update/repricing with version checks and preserved history.
-- [ ] Supplier edit/archive/restore and contact history.
+- [ ] Complete native/rendered acceptance for the existing supplier edit/archive/restore and contact-history screens.
 - [x] Stable supplier and buying-pack selection during receiving.
-- [ ] Supplier statements, payments/returns history and exports.
+- [ ] Complete supplier receipt payment/return history, reviewed return posting and statement output; linked-account dated statements and reviewed CSV already exist.
 - [ ] Supplier credit-note creation, allocation/reversal/void and evidence.
 - [x] Purchase-order drafts, approval, partial receiving and discrepancies.
 - [x] Supplier invoice metadata and retained attachments.
 - [x] Multi-item saved stock-count sessions, approval/history/export.
 - [ ] Repacking recipe editing/posting, source cost and loss review.
-- [ ] Price-list, minimum-price and promotion editing/application.
-- [ ] Variant-matrix creation/editing and bundle-definition editing.
+- [ ] Android price-list editing and explicit checkout application.
+- [ ] Android minimum-price editing/removal/history; checkout enforcement and manager approval already exist.
+- [ ] Android promotion editing and explicit line application; automatic stacking remains separate shared-core work.
+- [ ] Android variant-matrix creation and product family/label corrections; structured saved-matrix revisions remain shared-core work in section 3.
+- [ ] Android bundle-definition editing and history; reviewed whole-bundle cash sales already exist.
 - [x] Replenishment policy editing and stock analysis/export.
 - [ ] Android product galleries and crop/rotate controls, including logo/receipt-artwork adjustment.
 - [ ] Android reviewed bulk product-photo import.
 - [x] Customer profile editing/history and dated statements/CSV.
-- [ ] Repayment assignments/corrections and debt write-offs/reinstatement on Android.
-- [ ] Cash owner contributions/drawings/corrections, denomination sheets and expense evidence.
+- [ ] Android receipt repayment assignments and reasoned assignment reversals/history.
+- [ ] Android debt write-offs/reinstatement with account reconciliation and appropriate owner/manager authority.
+- [ ] Android owner contributions/drawings and actual-cash corrections/history.
+- [ ] Android opening/closing denomination sheets and saved-sheet viewing.
+- [ ] Android expense evidence selection, immutable replacement/removal/history and original-file export.
 - [x] Date-range/product/staff/category reports and CSV output.
 - [x] Native PDF report output.
-- [ ] Exchange, credit-return and external-return workflows corresponding to supported core rules.
+- [ ] Android cash exchanges and reviewed credit returns, including prerequisite customer-account correction tools.
+- [ ] Shared-core external-payment returns/refund reconciliation and noncash exchanges; these are not currently supported by the desktop/core return APIs. Provider work remains deferred under section 2.
 - [ ] Full receipt style/frame/accent/layout/artwork preview and rendering parity.
 - [x] Confirmed removal of a selected unfinished held sale, preserving active/other drafts and financial records.
-- [ ] Quotation and other trade document exports and dispatch images.
+- [ ] Android current/historical quotation exports and sales invoice/delivery/credit-note output.
+- [ ] Shared-core dispatch proof-image storage, history, restore validation and installed-app editors.
 - [x] Staff role/active changes, security audit and API30–32 approval/handover parity.
 - [ ] Offline help/practice, diagnostics and complete touch/accessibility/adaptive navigation.
 
@@ -110,6 +118,16 @@ Live payment-provider work is deferred by the user on 27 November. Do not implem
 - [ ] Merchant first-glance/task testing, TalkBack/screen reader, large fonts and keyboard-only journeys.
 
 ## Current implementation batch
+
+30 November source audit: five read-only subagents checked suppliers, catalogue/pricing, customer/cash accounts, trade documents and receipt/help/accessibility against the actual Android and shared sources. This refines implementation scope; it is not new runtime or merchant evidence. Existing supplier editors/statements, receipt controls and bundle sales should be reused rather than rebuilt. Complete bounded Android batches next:
+
+1. Bundle-definition editor/history using `BundleRepository.saveBundle`/`bundleHistory`, with explicit component units, current/fixed price choice, version/reason review and separate sell/manage permissions.
+2. Minimum-price editor/removal/history using `MinimumPriceRepository`; retain separately authenticated checkout approvals and settings authority.
+3. Customer receipt assignments/reversals, then debt write-off/reinstatement. Assignments move neither cash nor total debt; adjustments require fully reconciled payments and their stronger permission.
+4. Supplier receipt payment/return history and reviewed purchase returns using `PurchaseReturnRepository`. Keep original buying-unit meaning, stock effect, debt reduction and actual returned cash separate. Complete contact/restore/stale/denied acceptance for the existing supplier editor.
+5. Current/historical quotation PDF/text export with frozen revision/customer/unit terms and permission-checked native document output. Sales invoice/delivery/credit-note output follows separately.
+
+Further bounded batches: reconcile native receipt rendering with desktop typography, thermal sizing and artwork rules; add current searchable Android help, then isolated practice and measured/redacted diagnostics; add selected navigation semantics and hierarchical Back handling before native large-font/TalkBack/adaptive acceptance. Material/yield-loss allocation, structured matrix revisions and dispatch images require shared-core work, not only Android screens. Every batch still needs durable guarded writes, relevant native tests and actual offline rendered evidence; physical/picker/merchant acceptance remains separate.
 
 Current continuation: Android main/gallery photo management, crop/rotation and logo/receipt-artwork adjustment; the earlier CSV/purchasing/count/report wave now has cross-version native evidence. Reuse the desktop's tested repositories and existing light/teal visual roles. For every new workflow: load → explicit edit → review → authorized durable commit → saved result/history. Source reference: design/DESIGN_BRIEF.md, DESIGN_GUIDE.md, design/tokens.json and design/copy.json; form/copy decisions follow Refero's bundled craft guidance. Preserve existing local/cloud authorization boundaries.
 
