@@ -37,9 +37,8 @@ fun AndroidCsvExportScreen(repo: PosRepository, tenantId: String) = key(tenantId
             try {
                 withContext(Dispatchers.IO) {
                     val export = requireNotNull(selected) { "Generate and review the export again." }
-                    repo.authorizeAndroidCsvSave(tenantId, export)
-                    requireNotNull(resolver.openOutputStream(uri, "wt")) { "The selected destination cannot be written." }.use { output ->
-                        output.write(export.csv.toByteArray(Charsets.UTF_8)); output.flush()
+                    repo.saveAndroidCsv(tenantId,export) {
+                        requireNotNull(resolver.openOutputStream(uri, "wt")) { "The selected destination cannot be written." }
                     }
                 }
                 notice = "Reviewed CSV saved to the selected document."
@@ -51,7 +50,7 @@ fun AndroidCsvExportScreen(repo: PosRepository, tenantId: String) = key(tenantId
         SectionHeader("Export CSV records", "Review this shop's saved records before choosing a destination")
         Text("This saves a file through Android's document picker. It does not upload, send or synchronize records. For reviewed item imports, open CSV import from the shop tools.")
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            AndroidCsvKind.entries.forEach { option -> FilterChip(kind==option, {kind=option;preview=null;error=null;notice=null}, enabled=!busy, label={Text(option.label)}) }
+            AndroidCsvKind.entries.forEach { option -> FilterChip(kind==option, {kind=option;preview=null;error=null;notice=null}, enabled=!busy, modifier=Modifier.heightIn(min=48.dp), label={Text(option.label)}) }
         }
         Text(kind.scopeNote, style=MaterialTheme.typography.bodyMedium)
         error?.let { InlineNotice("Export unavailable", it, NoticeTone.Danger) }
