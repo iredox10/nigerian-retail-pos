@@ -1,0 +1,47 @@
+{
+  "section": "minimums",
+  "failureSurface": {
+    "activity": "pos.android.qa.WorkflowPreviewActivity",
+    "process": "ng.retailpos.android.acceptance:workflowqa"
+  },
+  "captures": [
+    {
+      "name": "bundles",
+      "section": "bundles",
+      "visibleEvidence": "Bundles",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "bundle-definition-review",
+      "section": "bundles",
+      "visibleEvidence": "Save bundle",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "bundle-definition-history",
+      "section": "bundles",
+      "visibleEvidence": "QA-renamed-soap-pair \u00b7 Revision 2",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "minimums",
+      "section": "minimums",
+      "visibleEvidence": "Minimum selling prices",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "minimum-review",
+      "section": "minimums",
+      "visibleEvidence": "Save minimum",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    }
+  ],
+  "writes": [
+    "bundleRenameWithRevisionHistory"
+  ]
+}
