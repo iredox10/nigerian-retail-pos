@@ -114,6 +114,8 @@ jobs:
       - name: Inspect new Android workflows while offline
         if: ${{ always() && !cancelled() && matrix.api == 35 && steps.emulator.conclusion == 'success' }}
         run: |
+          adb -s emulator-5580 shell wm size 720x1280
+          adb -s emulator-5580 shell wm density 280
           python3 androidApp/qa/capture_workflow_parity.py emulator-5580 workflow-parity
           python3 - <<'PYWORKFLOW'
           import json

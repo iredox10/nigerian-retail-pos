@@ -68,6 +68,17 @@ def find_text(text, scroll=False):
 def tap_text(text, scroll=False):
     tap(find_text(text, scroll)); time.sleep(.5)
 
+def assert_tablet_navigation(visible, height):
+    names={'Sell','Sales','Stock','Customers','Money','More'}
+    centres={}
+    for node in visible:
+        label=node.attrib.get('text')
+        bounds=list(map(int,re.findall(r'\d+',node.attrib.get('bounds',''))))
+        if label in names and len(bounds)==4 and bounds[2]>bounds[0] and bounds[3]>bounds[1] and bounds[1]>height*.55:
+            centres[label]=(bounds[1]+bounds[3])/2
+    assert set(centres)==names, 'All six labelled destinations must remain visible on the tablet'
+    assert max(centres.values())-min(centres.values())<=4, 'Tablet destinations must use one labelled row'
+
 def unlock_qa_shop_if_locked():
     visible=nodes()
     if not any(n.attrib.get('text')=='Open shop' for n in visible): return False
@@ -242,5 +253,14 @@ tap_text('Stock')
 screenshot('shop-after-photo-sample','No matching items')
 assert any(n.attrib.get('text')=='CIParityShop' for n in nodes()), 'The normal sample shop was not retained'
 assert not any('QA sample product' in n.attrib.get('text','') for n in nodes()), 'Photo fixture leaked into the shop'
-(out/'review.json').write_text(json.dumps({'device':serial,'qaPackage':package,'sampleShopOnly':True,'offlineScreensCaptured':19,'receiptDesignPersistedAfterRestart':True,'receiptDesignPdfPreviewCaptured':True,'mainPhotoRotationSaved':True,'galleryPhotoEditedAndRemovedWithHistory':True,'photoFixtureKeptOutOfNormalShop':True,'fullMerchantUsabilityResearch':False,'csvPickerImportJourneyVerified':False,'photoPickerJourneyVerified':False},indent=2)+'\n')
-print('Captured nineteen actual QA screens with offline receipt and photo workflows; merchant research and full picker journeys remain separate.')
+tap_text('Sell')
+call('shell','wm','size','1280x800')
+call('shell','wm','density','160')
+time.sleep(1)
+unlock_qa_shop_if_locked()
+assert_tablet_navigation(nodes(),800)
+screenshot('tablet-labelled-navigation','More')
+call('shell','wm','size','720x1280')
+call('shell','wm','density','280')
+(out/'review.json').write_text(json.dumps({'device':serial,'qaPackage':package,'sampleShopOnly':True,'offlineScreensCaptured':20,'tabletNavigationRendered':True,'receiptDesignPersistedAfterRestart':True,'receiptDesignPdfPreviewCaptured':True,'mainPhotoRotationSaved':True,'galleryPhotoEditedAndRemovedWithHistory':True,'photoFixtureKeptOutOfNormalShop':True,'fullMerchantUsabilityResearch':False,'csvPickerImportJourneyVerified':False,'photoPickerJourneyVerified':False},indent=2)+'\n')
+print('Captured twenty actual QA screens with offline receipt and photo workflows; merchant research and full picker journeys remain separate.')

@@ -162,18 +162,21 @@ private fun AndroidApp(repo:PosRepository,access:StaffAccess,installLock:((()->U
             }
         }}}
         HorizontalDivider()
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val destinationsPerRow = if (maxWidth >= 720.dp) 6 else 3
         Column {
-          listOf("Sell","Sales","Stock","Customers","Money","More").chunked(3).forEach { destinations ->
+          listOf("Sell","Sales","Stock","Customers","Money","More").chunked(destinationsPerRow).forEach { destinations ->
           Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly) {
             destinations.forEach {item ->
-                TextButton({route=item;receipt=null},contentPadding=PaddingValues(horizontal=3.dp,vertical=12.dp),modifier=Modifier.weight(1f).semantics { selected=route==item }) {
+                TextButton({route=item;receipt=null},contentPadding=PaddingValues(horizontal=3.dp,vertical=12.dp),modifier=Modifier.weight(1f).heightIn(min=48.dp).semantics { selected=route==item }) {
                     PosIcon(destinationIcon(item), Modifier.size(18.dp), tint=if(route==item)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.width(6.dp))
-                    Text(item,style=MaterialTheme.typography.labelLarge,color=if(route==item)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,maxLines=1)
+                    Text(item,style=MaterialTheme.typography.labelLarge,color=if(route==item)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,maxLines=2)
                 }
             }
           }
           }
+        }
         }
     }
 }

@@ -134,4 +134,21 @@ class QaShopUnlockTest(unittest.TestCase):
                 with self.assertRaises(AssertionError):scope['unlock_qa_shop_if_locked']()
                 scope['tap'].assert_not_called();scope['call'].assert_not_called()
 
+class TabletNavigationTest(unittest.TestCase):
+    def check(self, labels, second_row=False):
+        scope={'re':re}
+        function=next(n for n in ast.parse(SOURCE.read_text()).body if isinstance(n,ast.FunctionDef) and n.name=='assert_tablet_navigation')
+        exec(compile(ast.Module(body=[function],type_ignores=[]),str(SOURCE),'exec'),scope)
+        nodes=[types.SimpleNamespace(attrib={'text':label,'bounds':f'[{i*180},{720 if second_row and i>2 else 750}][{i*180+150},{740 if second_row and i>2 else 770}]'}) for i,label in enumerate(labels)]
+        scope['assert_tablet_navigation'](nodes,800)
+
+    def test_all_labels_fit_one_tablet_row(self):
+        self.check(['Sell','Sales','Stock','Customers','Money','More'])
+
+    def test_two_rows_are_rejected_at_tablet_width(self):
+        with self.assertRaises(AssertionError): self.check(['Sell','Sales','Stock','Customers','Money','More'],True)
+
+    def test_missing_label_is_not_accepted_as_icon_navigation(self):
+        with self.assertRaises(AssertionError): self.check(['Sell','Sales','Stock','Customers','Money'])
+
 if __name__ == '__main__': unittest.main()
