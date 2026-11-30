@@ -2,6 +2,12 @@
 
 23 November 2026 · Orders, stock holds, promotions and purchasing
 
+## Expanded Android native acceptance — 30 November 2026
+
+Source `a5ff8b1` in [matrix 46450699020](https://github.com/iredox10/nigerian-retail-pos/actions/runs/46450699020) passed **all 99 native cases on API 30, 32 and 35**, with zero failures, ignored tests or assumptions: **297 native executions**. Actual reports: [API 30](artifacts/android-parity/matrix-46450699020-api-30/native-results.json), [API 32](artifacts/android-parity/matrix-46450699020-api-32/native-results.json), [API 35](artifacts/android-parity/matrix-46450699020-api-35/native-results.json). This covers the earlier pricing assertion and real receipt-margin corrections, actual native barcode PNG/decode/DPI/provider output, owner/purchasing CSV provenance and drawer-turnover expense protection. The [cloud CI](https://github.com/iredox10/nigerian-retail-pos/actions/runs/46450699080) and [Windows CI](https://github.com/iredox10/nigerian-retail-pos/actions/runs/46450698977) also passed this source. The regular/QA APK hashes and local 19 Android JVM, 159 desktop output and 31 Python-helper results are [retained here](artifacts/android-parity/local-build-a5ff8b1.json).
+
+The expanded 20-screen receipt/photo/tablet walkthrough and 43-screen workflow walkthrough are **still pending**. A subsequent one-line UI guard pins the drawer identity before the cash-count review begins; final evidence must identify its source separately. No physical devices, full system-picker journeys, merchant research or accessibility/hardware acceptance is established by the native matrix.
+
 ## Android parity source and local build — 30 November 2026
 
 Five implementation agents, reused in bounded waves, added Android bundle/variant/repacking editors; pricing lists/minimums/promotions and checkout application; repayment assignment/correction and debt adjustments; cash exchanges and credit returns; supplier receipt/return/history and PDF statements; shared quotation/sale/customer document formatting and native exports; receipt styles/fonts/media; owner cash/count sheets/expense evidence; cost declarations/ageing; offline help, isolated practice, redacted diagnostics, barcode decoding and activity exports. Contextual navigation and selected-state semantics retain the five everyday destinations plus More. Core-only missing capabilities and deferred provider work remain unavailable.
