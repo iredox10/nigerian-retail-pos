@@ -1,0 +1,100 @@
+
+pos.android.AndroidAccountBundleTest:..
+pos.android.AndroidCashEvidenceParityTest:...
+pos.android.AndroidCatalogueParityTest:...
+pos.android.AndroidCatalogueWorkflowParityTest:...
+pos.android.AndroidCloudOwnerFlowTest:...
+pos.android.AndroidCloudTest:...
+pos.android.AndroidCostAgeingParityTest:......
+pos.android.AndroidCsvExportTest:.
+pos.android.AndroidCsvImportTest:....
+pos.android.AndroidCustomerAccountCorrectionTest:....
+pos.android.AndroidCustomerParityTest:.
+pos.android.AndroidHeldDraftTest:.
+pos.android.AndroidHelpPracticeDiagnosticsTest:.....
+pos.android.AndroidOrderWorkflowTest:...
+pos.android.AndroidPricingParityTest:..
+Error in measuredPromotionNeverStacksAndArchiveRestoreKeepsSavedRevisionAndUsage(pos.android.AndroidPricingParityTest):
+java.lang.AssertionError: expected:<Sale(id=promo-sale, tenantId=4a174b0a-c3bd-4a69-9da9-5a494801e357, lines=[CartLine(product=Product(id=ca329a99-16d1-47f4-8650-11f5a064c1b8, tenantId=4a174b0a-c3bd-4a69-9da9-5a494801e357, name=Measured rice, unit=kg, priceMinor=1000, stock=10.0, barcode=null, archived=false, reorderLevel=null, openingStock=10.0, createdAt=2026-11-30T14:53:36.433192Z, sku=null, category=null, brand=null, aliases=[], favourite=false, quantityPrecision=3, stockScaled=null), quantity=1375, sellingUnitId=null, sellingUnit=kg, unitPriceMinor=1000, baseUnitsPerUnit=1, discountPerUnitMinor=99, discountReason=@promotion/1/measured/1/1375/2026-11-30/Measured offer, quantityPrecision=3, basketDiscountMinor=0)], totalMinor=1239, cashMinor=1239, creditMinor=0, customerId=null, createdAt=2026-11-30T14:53:36.454727Z, dueDate=null, basketDiscount=null, externalPayments=[], cashGivenMinor=1300, note=null, exchange=null, orderPayment=null)> but was:<Sale(id=promo-sale, tenantId=4a174b0a-c3bd-4a69-9da9-5a494801e357, lines=[CartLine(product=Product(id=ca329a99-16d1-47f4-8650-11f5a064c1b8, tenantId=4a174b0a-c3bd-4a69-9da9-5a494801e357, name=Measured rice, unit=kg, priceMinor=1000, stock=0.0, barcode=null, archived=false, reorderLevel=null, openingStock=null, createdAt=null, sku=null, category=null, brand=null, aliases=[], favourite=false, quantityPrecision=3, stockScaled=null), quantity=1375, sellingUnitId=null, sellingUnit=kg, unitPriceMinor=1000, baseUnitsPerUnit=1, discountPerUnitMinor=99, discountReason=@promotion/1/measured/1/1375/2026-11-30/Measured offer, quantityPrecision=3, basketDiscountMinor=0)], totalMinor=1239, cashMinor=1239, creditMinor=0, customerId=null, createdAt=2026-11-30T14:53:36.454727Z, dueDate=null, basketDiscount=null, externalPayments=[], cashGivenMinor=1300, note=null, exchange=null, orderPayment=null)>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at pos.android.AndroidPricingParityTest.measuredPromotionNeverStacksAndArchiveRestoreKeepsSavedRevisionAndUsage$lambda$0(AndroidPricingParityTest.kt:104)
+	at pos.android.AndroidPricingParityTest.$r8$lambda$CtHwWsFBKZCU0n9RC1xdHFc592I(Unknown Source:0)
+	at pos.android.AndroidPricingParityTest$$ExternalSyntheticLambda7.invoke(D8$$SyntheticClass:0)
+	at pos.android.AndroidPricingParityTest.fixture(AndroidPricingParityTest.kt:19)
+	at pos.android.AndroidPricingParityTest.measuredPromotionNeverStacksAndArchiveRestoreKeepsSavedRevisionAndUsage(AndroidPricingParityTest.kt:86)
+
+Error in explicitMeasuredAndPackPricesKeepDraftPrecisionAndSavedCashStockOnRetry(pos.android.AndroidPricingParityTest):
+java.lang.AssertionError: expected:<Sale(id=bulk-sale, tenantId=031f60fe-fdf5-4abd-9e93-f5735028a5ac, lines=[CartLine(product=Product(id=b589caf3-70d8-4f5b-b2fd-9c020ecf57c3, tenantId=031f60fe-fdf5-4abd-9e93-f5735028a5ac, name=Rice, unit=kg, priceMinor=1000, stock=10.0, barcode=null, archived=false, reorderLevel=null, openingStock=10.0, createdAt=2026-11-30T14:53:36.516357Z, sku=null, category=null, brand=null, aliases=[], favourite=false, quantityPrecision=3, stockScaled=null), quantity=1375, sellingUnitId=null, sellingUnit=kg, unitPriceMinor=1000, baseUnitsPerUnit=1, discountPerUnitMinor=99, discountReason=@price-list/1/ada/1/1375/1375, quantityPrecision=3, basketDiscountMinor=0), CartLine(product=Product(id=25597d1f-2884-4d70-b26b-6b4803b422b7, tenantId=031f60fe-fdf5-4abd-9e93-f5735028a5ac, name=Drink, unit=bottle, priceMinor=100, stock=60.0, barcode=null, archived=false, reorderLevel=null, openingStock=60.0, createdAt=2026-11-30T14:53:36.516859Z, sku=null, category=null, brand=null, aliases=[], favourite=false, quantityPrecision=0, stockScaled=null), quantity=2, sellingUnitId=5d69aa1f-3349-4531-bfb2-4c40ca061248, sellingUnit=carton, unitPriceMinor=1200, baseUnitsPerUnit=12, discountPerUnitMinor=200, discountReason=@price-list/1/ada/1/2/2, quantityPrecision=0, basketDiscountMinor=0)], totalMinor=3239, cashMinor=3239, creditMinor=0, customerId=cea309c2-4452-4aa0-86f2-a0a6e457f60c, createdAt=2026-11-30T14:53:36.523702Z, dueDate=null, basketDiscount=null, externalPayments=[], cashGivenMinor=4000, note=null, exchange=null, orderPayment=null)> but was:<Sale(id=bulk-sale, tenantId=031f60fe-fdf5-4abd-9e93-f5735028a5ac, lines=[CartLine(product=Product(id=b589caf3-70d8-4f5b-b2fd-9c020ecf57c3, tenantId=031f60fe-fdf5-4abd-9e93-f5735028a5ac, name=Rice, unit=kg, priceMinor=1000, stock=0.0, barcode=null, archived=false, reorderLevel=null, openingStock=null, createdAt=null, sku=null, category=null, brand=null, aliases=[], favourite=false, quantityPrecision=3, stockScaled=null), quantity=1375, sellingUnitId=null, sellingUnit=kg, unitPriceMinor=1000, baseUnitsPerUnit=1, discountPerUnitMinor=99, discountReason=@price-list/1/ada/1/1375/1375, quantityPrecision=3, basketDiscountMinor=0), CartLine(product=Product(id=25597d1f-2884-4d70-b26b-6b4803b422b7, tenantId=031f60fe-fdf5-4abd-9e93-f5735028a5ac, name=Drink, unit=bottle, priceMinor=100, stock=0.0, barcode=null, archived=false, reorderLevel=null, openingStock=null, createdAt=null, sku=null, category=null, brand=null, aliases=[], favourite=false, quantityPrecision=0, stockScaled=null), quantity=2, sellingUnitId=5d69aa1f-3349-4531-bfb2-4c40ca061248, sellingUnit=carton, unitPriceMinor=1200, baseUnitsPerUnit=12, discountPerUnitMinor=200, discountReason=@price-list/1/ada/1/2/2, quantityPrecision=0, basketDiscountMinor=0)], totalMinor=3239, cashMinor=3239, creditMinor=0, customerId=cea309c2-4452-4aa0-86f2-a0a6e457f60c, createdAt=2026-11-30T14:53:36.523702Z, dueDate=null, basketDiscount=null, externalPayments=[], cashGivenMinor=4000, note=null, exchange=null, orderPayment=null)>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at pos.android.AndroidPricingParityTest.explicitMeasuredAndPackPricesKeepDraftPrecisionAndSavedCashStockOnRetry$lambda$0(AndroidPricingParityTest.kt:47)
+	at pos.android.AndroidPricingParityTest.$r8$lambda$x4vhgwqrjBbUif-OuIB4RIzTfoY(Unknown Source:0)
+	at pos.android.AndroidPricingParityTest$$ExternalSyntheticLambda9.invoke(D8$$SyntheticClass:0)
+	at pos.android.AndroidPricingParityTest.fixture(AndroidPricingParityTest.kt:19)
+	at pos.android.AndroidPricingParityTest.explicitMeasuredAndPackPricesKeepDraftPrecisionAndSavedCashStockOnRetry(AndroidPricingParityTest.kt:22)
+
+pos.android.AndroidProductPhotoTest:.
+pos.android.AndroidPurchasingParityTest:..
+pos.android.AndroidReplenishmentParityTest:.
+pos.android.AndroidRepositoryTest:......
+pos.android.AndroidScanAndActivityParityTest:....
+pos.android.AndroidSecurityParityTest:....
+pos.android.AndroidStockAndCreditParityTest:..
+pos.android.AndroidSupplierHistoryParityTest:.......
+pos.android.AndroidSupplierInvoiceParityTest:.
+pos.android.documents.AndroidBusinessDocumentParityTest:....
+pos.android.documents.AndroidCustomerStatementPdfParityTest:...
+pos.android.documents.AndroidProductPhotoImportTest:..
+pos.android.documents.AndroidReceiptDesignTest:.
+pos.android.documents.AndroidReceiptDocumentTest:
+Error in maximumMoneyAndLongNamesStayInsideNativePrintableMargins(pos.android.documents.AndroidReceiptDocumentTest):
+java.lang.AssertionError: Left margin 58mm page0 at 5,307 expected:<-1> but was:<-263173>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at pos.android.documents.AndroidReceiptDocumentTest.maximumMoneyAndLongNamesStayInsideNativePrintableMargins(AndroidReceiptDocumentTest.kt:54)
+.
+pos.android.documents.AndroidReportDocumentTest:..
+pos.android.media.AndroidImageUploadTest:...
+pos.android.storage.AndroidSqliteDriverTest:....
+
+Time: 115.037
+There were 3 failures:
+1) measuredPromotionNeverStacksAndArchiveRestoreKeepsSavedRevisionAndUsage(pos.android.AndroidPricingParityTest)
+java.lang.AssertionError: expected:<Sale(id=promo-sale, tenantId=4a174b0a-c3bd-4a69-9da9-5a494801e357, lines=[CartLine(product=Product(id=ca329a99-16d1-47f4-8650-11f5a064c1b8, tenantId=4a174b0a-c3bd-4a69-9da9-5a494801e357, name=Measured rice, unit=kg, priceMinor=1000, stock=10.0, barcode=null, archived=false, reorderLevel=null, openingStock=10.0, createdAt=2026-11-30T14:53:36.433192Z, sku=null, category=null, brand=null, aliases=[], favourite=false, quantityPrecision=3, stockScaled=null), quantity=1375, sellingUnitId=null, sellingUnit=kg, unitPriceMinor=1000, baseUnitsPerUnit=1, discountPerUnitMinor=99, discountReason=@promotion/1/measured/1/1375/2026-11-30/Measured offer, quantityPrecision=3, basketDiscountMinor=0)], totalMinor=1239, cashMinor=1239, creditMinor=0, customerId=null, createdAt=2026-11-30T14:53:36.454727Z, dueDate=null, basketDiscount=null, externalPayments=[], cashGivenMinor=1300, note=null, exchange=null, orderPayment=null)> but was:<Sale(id=promo-sale, tenantId=4a174b0a-c3bd-4a69-9da9-5a494801e357, lines=[CartLine(product=Product(id=ca329a99-16d1-47f4-8650-11f5a064c1b8, tenantId=4a174b0a-c3bd-4a69-9da9-5a494801e357, name=Measured rice, unit=kg, priceMinor=1000, stock=0.0, barcode=null, archived=false, reorderLevel=null, openingStock=null, createdAt=null, sku=null, category=null, brand=null, aliases=[], favourite=false, quantityPrecision=3, stockScaled=null), quantity=1375, sellingUnitId=null, sellingUnit=kg, unitPriceMinor=1000, baseUnitsPerUnit=1, discountPerUnitMinor=99, discountReason=@promotion/1/measured/1/1375/2026-11-30/Measured offer, quantityPrecision=3, basketDiscountMinor=0)], totalMinor=1239, cashMinor=1239, creditMinor=0, customerId=null, createdAt=2026-11-30T14:53:36.454727Z, dueDate=null, basketDiscount=null, externalPayments=[], cashGivenMinor=1300, note=null, exchange=null, orderPayment=null)>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at pos.android.AndroidPricingParityTest.measuredPromotionNeverStacksAndArchiveRestoreKeepsSavedRevisionAndUsage$lambda$0(AndroidPricingParityTest.kt:104)
+	at pos.android.AndroidPricingParityTest.$r8$lambda$CtHwWsFBKZCU0n9RC1xdHFc592I(Unknown Source:0)
+	at pos.android.AndroidPricingParityTest$$ExternalSyntheticLambda7.invoke(D8$$SyntheticClass:0)
+	at pos.android.AndroidPricingParityTest.fixture(AndroidPricingParityTest.kt:19)
+	at pos.android.AndroidPricingParityTest.measuredPromotionNeverStacksAndArchiveRestoreKeepsSavedRevisionAndUsage(AndroidPricingParityTest.kt:86)
+2) explicitMeasuredAndPackPricesKeepDraftPrecisionAndSavedCashStockOnRetry(pos.android.AndroidPricingParityTest)
+java.lang.AssertionError: expected:<Sale(id=bulk-sale, tenantId=031f60fe-fdf5-4abd-9e93-f5735028a5ac, lines=[CartLine(product=Product(id=b589caf3-70d8-4f5b-b2fd-9c020ecf57c3, tenantId=031f60fe-fdf5-4abd-9e93-f5735028a5ac, name=Rice, unit=kg, priceMinor=1000, stock=10.0, barcode=null, archived=false, reorderLevel=null, openingStock=10.0, createdAt=2026-11-30T14:53:36.516357Z, sku=null, category=null, brand=null, aliases=[], favourite=false, quantityPrecision=3, stockScaled=null), quantity=1375, sellingUnitId=null, sellingUnit=kg, unitPriceMinor=1000, baseUnitsPerUnit=1, discountPerUnitMinor=99, discountReason=@price-list/1/ada/1/1375/1375, quantityPrecision=3, basketDiscountMinor=0), CartLine(product=Product(id=25597d1f-2884-4d70-b26b-6b4803b422b7, tenantId=031f60fe-fdf5-4abd-9e93-f5735028a5ac, name=Drink, unit=bottle, priceMinor=100, stock=60.0, barcode=null, archived=false, reorderLevel=null, openingStock=60.0, createdAt=2026-11-30T14:53:36.516859Z, sku=null, category=null, brand=null, aliases=[], favourite=false, quantityPrecision=0, stockScaled=null), quantity=2, sellingUnitId=5d69aa1f-3349-4531-bfb2-4c40ca061248, sellingUnit=carton, unitPriceMinor=1200, baseUnitsPerUnit=12, discountPerUnitMinor=200, discountReason=@price-list/1/ada/1/2/2, quantityPrecision=0, basketDiscountMinor=0)], totalMinor=3239, cashMinor=3239, creditMinor=0, customerId=cea309c2-4452-4aa0-86f2-a0a6e457f60c, createdAt=2026-11-30T14:53:36.523702Z, dueDate=null, basketDiscount=null, externalPayments=[], cashGivenMinor=4000, note=null, exchange=null, orderPayment=null)> but was:<Sale(id=bulk-sale, tenantId=031f60fe-fdf5-4abd-9e93-f5735028a5ac, lines=[CartLine(product=Product(id=b589caf3-70d8-4f5b-b2fd-9c020ecf57c3, tenantId=031f60fe-fdf5-4abd-9e93-f5735028a5ac, name=Rice, unit=kg, priceMinor=1000, stock=0.0, barcode=null, archived=false, reorderLevel=null, openingStock=null, createdAt=null, sku=null, category=null, brand=null, aliases=[], favourite=false, quantityPrecision=3, stockScaled=null), quantity=1375, sellingUnitId=null, sellingUnit=kg, unitPriceMinor=1000, baseUnitsPerUnit=1, discountPerUnitMinor=99, discountReason=@price-list/1/ada/1/1375/1375, quantityPrecision=3, basketDiscountMinor=0), CartLine(product=Product(id=25597d1f-2884-4d70-b26b-6b4803b422b7, tenantId=031f60fe-fdf5-4abd-9e93-f5735028a5ac, name=Drink, unit=bottle, priceMinor=100, stock=0.0, barcode=null, archived=false, reorderLevel=null, openingStock=null, createdAt=null, sku=null, category=null, brand=null, aliases=[], favourite=false, quantityPrecision=0, stockScaled=null), quantity=2, sellingUnitId=5d69aa1f-3349-4531-bfb2-4c40ca061248, sellingUnit=carton, unitPriceMinor=1200, baseUnitsPerUnit=12, discountPerUnitMinor=200, discountReason=@price-list/1/ada/1/2/2, quantityPrecision=0, basketDiscountMinor=0)], totalMinor=3239, cashMinor=3239, creditMinor=0, customerId=cea309c2-4452-4aa0-86f2-a0a6e457f60c, createdAt=2026-11-30T14:53:36.523702Z, dueDate=null, basketDiscount=null, externalPayments=[], cashGivenMinor=4000, note=null, exchange=null, orderPayment=null)>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at pos.android.AndroidPricingParityTest.explicitMeasuredAndPackPricesKeepDraftPrecisionAndSavedCashStockOnRetry$lambda$0(AndroidPricingParityTest.kt:47)
+	at pos.android.AndroidPricingParityTest.$r8$lambda$x4vhgwqrjBbUif-OuIB4RIzTfoY(Unknown Source:0)
+	at pos.android.AndroidPricingParityTest$$ExternalSyntheticLambda9.invoke(D8$$SyntheticClass:0)
+	at pos.android.AndroidPricingParityTest.fixture(AndroidPricingParityTest.kt:19)
+	at pos.android.AndroidPricingParityTest.explicitMeasuredAndPackPricesKeepDraftPrecisionAndSavedCashStockOnRetry(AndroidPricingParityTest.kt:22)
+3) maximumMoneyAndLongNamesStayInsideNativePrintableMargins(pos.android.documents.AndroidReceiptDocumentTest)
+java.lang.AssertionError: Left margin 58mm page0 at 5,307 expected:<-1> but was:<-263173>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at pos.android.documents.AndroidReceiptDocumentTest.maximumMoneyAndLongNamesStayInsideNativePrintableMargins(AndroidReceiptDocumentTest.kt:54)
+
+FAILURES!!!
+Tests run: 95,  Failures: 3
+
+
