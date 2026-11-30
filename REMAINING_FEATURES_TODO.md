@@ -20,8 +20,8 @@ Requested 27 November 2026. This is the active full-scope checklist, superseding
 - [ ] Android variant-matrix creation and product family/label corrections; structured saved-matrix revisions remain shared-core work in section 3.
 - [ ] Android bundle-definition editing and history; reviewed whole-bundle cash sales already exist.
 - [x] Replenishment policy editing and stock analysis/export.
-- [ ] Android product galleries and crop/rotate controls, including logo/receipt-artwork adjustment.
-- [ ] Android reviewed bulk product-photo import.
+- [x] Android product galleries and crop/rotate controls, including logo/receipt-artwork adjustment.
+- [x] Android reviewed bulk product-photo import.
 - [x] Customer profile editing/history and dated statements/CSV.
 - [ ] Android receipt repayment assignments and reasoned assignment reversals/history.
 - [ ] Android debt write-offs/reinstatement with account reconciliation and appropriate owner/manager authority.
@@ -142,3 +142,5 @@ Current continuation: Android main/gallery photo management, crop/rotation and l
 30 November photo checkpoint: main/gallery/history editors and shared image adjustments are source implemented and compile, with a new native gallery regression and QA-only rendered fixture. The photo task remains unchecked until the 50-case emulator matrix and expanded screenshot walkthrough complete. Bulk product-photo import is a separate remaining task; real photo-picker/merchant/hardware acceptance remains unperformed.
 
 30 November bulk-photo checkpoint: bounded real-document review and the contextual bulk-import screen are implemented; 16 Android unit tests, ten automation checks and native-source compilation pass. The 52-case/19-screen matrix is pending. The preceding 50-case suite passed on all three APIs, but its rendered walkthrough failed at a fixed-coordinate automation assertion; actual dialog bounds and a regression now replace that limit. Photo tasks stay unchecked until the rendered continuation is accepted.
+
+30 November accepted photo checkpoint: the complete 19-screen offline walkthrough passed in run `46414417768`, attempt 1, including photo saves/removal/history and return to the unchanged normal shop after guarded owner sign-in. All 14 helper checks pass. Run `46409921020` previously passed all 52 native cases per API; the newer run passed all photo/local cases but had three API 35 hosted-cloud reachability failures, so its overall matrix is not green. The unchanged failed job is being rerun; see BUILD_STATUS.md for retained successes, failures and current status. Full picker, physical-device and merchant/accessibility acceptance stay open.
