@@ -68,6 +68,18 @@ def find_text(text, scroll=False):
 def tap_text(text, scroll=False):
     tap(find_text(text, scroll)); time.sleep(.5)
 
+def unlock_qa_shop_if_locked():
+    visible=nodes()
+    if not any(n.attrib.get('text')=='Open shop' for n in visible): return False
+    assert any(n.attrib.get('text')=='CIParityShop' for n in visible), 'Expected only the disposable QA shop'
+    fields=[n for n in visible if n.attrib.get('class')=='android.widget.EditText']
+    assert len(fields)==1 and fields[0].attrib.get('password')=='true', 'Expected one owner password field'
+    tap(fields[0]);call('shell','input','text','CI-only-owner-2026')
+    hide_keyboard()
+    tap_text('Open shop',scroll=True)
+    time.sleep(1)
+    return True
+
 def scroll_to_top():
     for _ in range(8):
         own_foreground()
@@ -149,12 +161,7 @@ for action, title, filename in [
         call('shell','am','force-stop',package)
         call('shell','am','start','--user','0','-W','-n',package+'/pos.android.MainActivity')
         time.sleep(2)
-        unlock=[n for n in nodes() if n.attrib.get('class')=='android.widget.EditText']
-        assert len(unlock)==1, 'Expected one owner password field after restart'
-        tap(unlock[0]);call('shell','input','text','CI-only-owner-2026')
-        hide_keyboard()
-        tap_text('Open shop',scroll=True)
-        time.sleep(1)
+        assert unlock_qa_shop_if_locked(), 'Expected owner sign-in after restart'
         tap_text('More')
         scroll_to_top()
         tap_text('Shop & receipt details',scroll=True)
@@ -229,6 +236,8 @@ screenshot('product-photo-history','Main photo · Revision 2')
 tap_text('Close')
 tap_text('Close photo sample')
 time.sleep(1)
+# The normal app locks after a minute in the background while this fixture runs.
+unlock_qa_shop_if_locked()
 tap_text('Stock')
 screenshot('shop-after-photo-sample','No matching items')
 assert any(n.attrib.get('text')=='CIParityShop' for n in nodes()), 'The normal sample shop was not retained'

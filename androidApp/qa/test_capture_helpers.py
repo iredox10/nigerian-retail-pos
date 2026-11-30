@@ -105,4 +105,33 @@ class PhotoReasonFocusTest(unittest.TestCase):
         scope['tap'].assert_called_once();scope['hide_keyboard'].assert_called_once()
         self.assertFalse(any(c.args[:3]==('shell','input','swipe') for c in scope['call'].call_args_list))
 
+class QaShopUnlockTest(unittest.TestCase):
+    def scope(self, labels, password=True, fields=1):
+        visible=[types.SimpleNamespace(attrib={'text':text}) for text in labels]
+        visible += [types.SimpleNamespace(attrib={'class':'android.widget.EditText','password':str(password).lower()}) for _ in range(fields)]
+        scope={'nodes':lambda:visible,'tap':Mock(),'call':Mock(),'hide_keyboard':Mock(),'tap_text':Mock(),'time':types.SimpleNamespace(sleep=lambda _:None)}
+        function=next(n for n in ast.parse(SOURCE.read_text()).body if isinstance(n,ast.FunctionDef) and n.name=='unlock_qa_shop_if_locked')
+        exec(compile(ast.Module(body=[function],type_ignores=[]),str(SOURCE),'exec'),scope)
+        return scope
+
+    def test_background_locked_qa_shop_is_opened_before_navigation(self):
+        scope=self.scope(['CIParityShop','Owner','Open shop'])
+        self.assertTrue(scope['unlock_qa_shop_if_locked']())
+        scope['tap'].assert_called_once()
+        scope['call'].assert_called_once_with('shell','input','text','CI-only-owner-2026')
+        scope['hide_keyboard'].assert_called_once()
+        scope['tap_text'].assert_called_once_with('Open shop',scroll=True)
+
+    def test_already_open_shop_receives_no_password_input(self):
+        scope=self.scope(['CIParityShop','Stock'],fields=0)
+        self.assertFalse(scope['unlock_qa_shop_if_locked']())
+        scope['tap'].assert_not_called();scope['call'].assert_not_called()
+
+    def test_other_shop_or_unexpected_form_stops_without_typing(self):
+        for labels,password,fields in [(['Other shop','Open shop'],True,1),(['CIParityShop','Open shop'],False,1),(['CIParityShop','Open shop'],True,2)]:
+            with self.subTest(labels=labels,password=password,fields=fields):
+                scope=self.scope(labels,password,fields)
+                with self.assertRaises(AssertionError):scope['unlock_qa_shop_if_locked']()
+                scope['tap'].assert_not_called();scope['call'].assert_not_called()
+
 if __name__ == '__main__': unittest.main()
