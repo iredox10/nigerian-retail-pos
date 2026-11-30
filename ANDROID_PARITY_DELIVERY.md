@@ -20,7 +20,7 @@ Checked implementation rows mean the persisted Android source and relevant nativ
 - [x] Wire implemented editors into authorized contextual entry points and remove superseded unavailable copy.
 - [x] Add native stale/denied/retry/restore and financial-conservation tests; execute the `a5ff8b1` checkpoint on API 30/32/35 and the local JVM/desktop/Python checks below.
 - [x] Retain the actual 20-screen offline receipt/photo/tablet checkpoint and reconcile implementation scope in the coverage and remaining-feature documents.
-- [ ] Complete and inspect the expanded 43-workflow rendered walkthrough against final source; retain passing current reports and screenshots.
+- [ ] Complete and inspect the expanded 43-screen workflow walkthrough against final source; retain passing current reports and screenshots.
 - [ ] Complete full physical/system-picker, merchant, accessibility and peripheral acceptance separately.
 
 ## Retained evidence and current acceptance limits
@@ -29,7 +29,7 @@ Source `a5ff8b1` passed **99 native cases on each of API 30, 32 and 35** in [run
 
 The [actual offline screen review](artifacts/android-parity/matrix-46450699020-api-35/parity-screens/review.json) records **20 captures**, including rendered tablet navigation, persisted receipt settings/PDF preview, photo adjustment/removal/history and normal-shop isolation. This is bounded receipt/photo/tablet evidence, not completion of the expanded workflow walkthrough.
 
-That run's 43-workflow walkthrough stopped at its bundle fixture before the workflow UI: the fixture assumed zero stock while actual stock was 45. The [failure progress](artifacts/android-parity/matrix-46450699020-api-35/workflow-parity/failure-progress.json) records no writes. Fixture correction `bba08d5` reads exact stock. Follow-up [run 46455937746](https://github.com/iredox10/nigerian-retail-pos/actions/runs/46455937746), started from `a8a79cb`, remained pending at this documentation checkpoint. A further close-dialog correction `00d7d8f` pins the original shift and compiled locally; final-source rerun validation remains pending. Earlier successful results are not attributed to these later changes.
+That run's 43-screen workflow walkthrough stopped at its bundle fixture before the workflow UI: the fixture assumed zero stock while actual stock was 45. The [failure progress](artifacts/android-parity/matrix-46450699020-api-35/workflow-parity/failure-progress.json) records no writes. Fixture correction `bba08d5` reads exact stock. Follow-up [run 46455937746](https://github.com/iredox10/nigerian-retail-pos/actions/runs/46455937746), started from `a8a79cb`, remained pending at this documentation checkpoint. A further close-dialog correction `00d7d8f` pins the original shift and compiled locally; final-source rerun validation remains pending. Earlier successful results are not attributed to these later changes.
 
 Full system-document-picker/camera consent journeys, physical hardware, physical-phone upgrade, merchant first-glance/task research, TalkBack, large-font and keyboard-only acceptance remain unperformed for this delivery. See [BUILD_STATUS.md](BUILD_STATUS.md) and [ANDROID_FEATURE_PARITY.md](ANDROID_FEATURE_PARITY.md) for the broader evidence boundary.
 
