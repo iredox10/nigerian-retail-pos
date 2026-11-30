@@ -35,39 +35,37 @@ fun AndroidMinimumPricesScreen(repo:PosRepository,tenantId:String,onChanged:()->
     val choices=goods.filter {!it.archived}.flatMap {product ->
         listOf(CartLine(product,quantityScaleFactor(product.quantityPrecision).toInt()))+units.filter {it.productId==product.id && !it.archived}.map {unit ->CartLine(product,1,unit.id,unit.name,unit.priceMinor,unit.baseUnitsPerUnit)}
     }
-    Column(Modifier.fillMaxSize().imePadding(),verticalArrangement=Arrangement.spacedBy(16.dp)) {
-        SectionHeader("Minimum selling prices","Owner or manager settings · Checked after all item and basket discounts")
-        InlineNotice("A base-unit minimum also applies to packs","A pack must meet both its own minimum, if set, and the minimum for the base goods inside it. Measured totals round upward to a whole kobo. Below-minimum sales require changing this sale or a separate authorized manager approval.",NoticeTone.Info)
-        Text("These limits do not estimate costs or profit. Below-minimum checkout requires a separate authorized manager approval. Historical sales keep their recorded minimum-price checks.",style=MaterialTheme.typography.bodySmall)
-        OperationsLoadState(loadState,"minimum prices",{revision++})
-        message?.let {InlineNotice(it,tone=NoticeTone.Success)}
-        PosTextField(search,{search=it},"Find goods or selling packs",hint="Item name or unit")
-        val visible=choices.filter {it.product.name.contains(search,true) || it.sellingUnit.contains(search,true)}
-        LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-            if(visible.isEmpty() && loaded.isSuccess) item {EmptyState("No matching active goods","Add or restore goods under Stock, or clear the search.")}
-            items(visible,key={it.key}) {line ->
-                val policy=policies.singleOrNull {it.terms.key==line.key}
-                Surface(shape=MaterialTheme.shapes.medium) {Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                    Text("${line.product.name} · ${line.sellingUnit}",style=MaterialTheme.typography.titleMedium)
-                    if(line.sellingUnitId!=null) Text("1 ${line.sellingUnit} = ${line.baseUnitsPerUnit} ${line.product.unit}",style=MaterialTheme.typography.bodySmall)
-                    LabelValueRow("Normal price per ${line.sellingUnit}",money(line.unitPriceMinor))
-                    LabelValueRow("Minimum per ${line.sellingUnit}",policy?.terms?.minimumUnitPriceMinor?.let(::money) ?: "Not set",emphasized=true)
-                    if(line.sellingUnitId!=null) policies.singleOrNull {it.terms.key==line.product.id}?.terms?.minimumUnitPriceMinor?.let {base ->Text("Base minimum also applies: ${money(base)} / ${line.product.unit}",style=MaterialTheme.typography.bodySmall)}
-                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                        NeutralButton("Set minimum",{editing=AndroidMinimumPriceEdit(line,policy);message=null},modifier=Modifier.heightIn(min=48.dp))
-                        if(policy!=null) NeutralButton("History",{historyFor=policy},modifier=Modifier.heightIn(min=48.dp))
-                    }
-                }}
-            }
-            val inactive=policies.filter {policy ->choices.none {it.key==policy.terms.key}}
-            if(inactive.isNotEmpty()) item {Text("Archived goods or packs · History retained",style=MaterialTheme.typography.titleMedium)}
-            items(inactive,key={"archived:${it.terms.key}"}) {policy ->Surface(shape=MaterialTheme.shapes.medium) {Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                Text("${policy.terms.productName} · ${policy.terms.unitName}")
-                Text(policy.terms.minimumUnitPriceMinor?.let {"Saved minimum ${money(it)} / ${policy.terms.unitName}"} ?: "Minimum removed")
-                Text("Restore the goods/pack under Stock before changing this policy.",style=MaterialTheme.typography.bodySmall)
-                NeutralButton("History",{historyFor=policy},modifier=Modifier.heightIn(min=48.dp))
-            }}}
+    val visible=choices.filter {it.product.name.contains(search,true) || it.sellingUnit.contains(search,true)}
+    LazyColumn(Modifier.fillMaxSize().imePadding(),contentPadding=PaddingValues(bottom=24.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
+        item(key="minimum-heading") {SectionHeader("Minimum selling prices","Owner or manager settings · Checked after all item and basket discounts")}
+        item(key="minimum-explanation") {InlineNotice("A base-unit minimum also applies to packs","A pack must meet both its own minimum, if set, and the minimum for the base goods inside it. Measured totals round upward to a whole kobo. Below-minimum sales require changing this sale or a separate authorized manager approval.",NoticeTone.Info)}
+        item(key="minimum-history-note") {Text("These limits do not estimate costs or profit. Below-minimum checkout requires a separate authorized manager approval. Historical sales keep their recorded minimum-price checks.",style=MaterialTheme.typography.bodySmall)}
+        item(key="minimum-load") {OperationsLoadState(loadState,"minimum prices",{revision++})}
+        message?.let {item(key="minimum-saved") {InlineNotice(it,tone=NoticeTone.Success)}}
+        item(key="minimum-search") {PosTextField(search,{search=it},"Find goods or selling packs",hint="Item name or unit")}
+        if(visible.isEmpty() && loaded.isSuccess) item {EmptyState("No matching active goods","Add or restore goods under Stock, or clear the search.")}
+        items(visible,key={it.key}) {line ->
+            val policy=policies.singleOrNull {it.terms.key==line.key}
+            Surface(shape=MaterialTheme.shapes.medium) {Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                Text("${line.product.name} · ${line.sellingUnit}",style=MaterialTheme.typography.titleMedium)
+                if(line.sellingUnitId!=null) Text("1 ${line.sellingUnit} = ${line.baseUnitsPerUnit} ${line.product.unit}",style=MaterialTheme.typography.bodySmall)
+                LabelValueRow("Normal price per ${line.sellingUnit}",money(line.unitPriceMinor))
+                LabelValueRow("Minimum per ${line.sellingUnit}",policy?.terms?.minimumUnitPriceMinor?.let(::money) ?: "Not set",emphasized=true)
+                if(line.sellingUnitId!=null) policies.singleOrNull {it.terms.key==line.product.id}?.terms?.minimumUnitPriceMinor?.let {base ->Text("Base minimum also applies: ${money(base)} / ${line.product.unit}",style=MaterialTheme.typography.bodySmall)}
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                    NeutralButton("Set minimum",{editing=AndroidMinimumPriceEdit(line,policy);message=null},modifier=Modifier.heightIn(min=48.dp))
+                    if(policy!=null) NeutralButton("History",{historyFor=policy},modifier=Modifier.heightIn(min=48.dp))
+                }
+            }}
         }
+        val inactive=policies.filter {policy ->choices.none {it.key==policy.terms.key}}
+        if(inactive.isNotEmpty()) item {Text("Archived goods or packs · History retained",style=MaterialTheme.typography.titleMedium)}
+        items(inactive,key={"archived:${it.terms.key}"}) {policy ->Surface(shape=MaterialTheme.shapes.medium) {Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            Text("${policy.terms.productName} · ${policy.terms.unitName}")
+            Text(policy.terms.minimumUnitPriceMinor?.let {"Saved minimum ${money(it)} / ${policy.terms.unitName}"} ?: "Minimum removed")
+            Text("Restore the goods/pack under Stock before changing this policy.",style=MaterialTheme.typography.bodySmall)
+            NeutralButton("History",{historyFor=policy},modifier=Modifier.heightIn(min=48.dp))
+        }}}
     }
     editing?.let {baseline ->
         MinimumPriceEditor(repo,tenantId,baseline,{editing=null}) {
