@@ -73,6 +73,7 @@ private fun AndroidExpenseEvidenceDetails(repo: PosRepository, tenantId: String,
 
 @Composable
 private fun AndroidExpenseEvidenceEditor(repo: PosRepository, tenantId: String, expense: Expense, current: ExpenseAttachmentRevision?, dismiss: () -> Unit, saved: () -> Unit) {
+    val baseline = remember(expense.id) { current }
     val context = LocalContext.current; val scope = rememberCoroutineScope()
     var upload by remember { mutableStateOf<SupplierInvoiceAttachmentUpload?>(null) }
     var removing by remember { mutableStateOf(false) }
@@ -96,29 +97,30 @@ private fun AndroidExpenseEvidenceEditor(repo: PosRepository, tenantId: String, 
     OperationsDialog("Change expense evidence", dismiss, if (reviewed) "Save receipt evidence" else "Review receipt evidence", action = {
         require(!busy) { "Finish choosing the document first." }
         require(removing || upload != null) { "Choose a receipt file or explicitly remove the saved evidence." }
-        require(!removing || current?.attachment != null) { "There is no current evidence to remove." }
+        require(!removing || baseline?.attachment != null) { "There is no current evidence to remove." }
         val why = reason.trim(); val chosen = if (removing) null else upload
         require(why.length in 3..250 && why.none { it.isISOControl() }) { "Enter a reason from 3 to 250 printable characters." }
         if (!reviewed) {
-            withContext(Dispatchers.IO) { require(repo.expenseAttachment(tenantId, expense.id)?.version == current?.version) { "Evidence changed. Reopen its history and review the latest revision." } }
+            withContext(Dispatchers.IO) { require(repo.expenseAttachment(tenantId, expense.id)?.version == baseline?.version) { "Evidence changed. Reopen its history and review the latest revision." } }
             reviewed = true
         } else {
-            withContext(Dispatchers.IO) { repo.saveExpenseAttachment(tenantId, expense.id, chosen, current?.version ?: 0, why, operation) }
+            withContext(Dispatchers.IO) { repo.saveExpenseAttachment(tenantId, expense.id, chosen, baseline?.version ?: 0, why, operation) }
             saved()
         }
     }) {
         Text(expense.description)
+        Text("Editing evidence revision ${baseline?.version ?: 0}. Changes saved elsewhere require reopening the history.")
         Text("Only evidence changes. The original expense, amount and drawer cash remain recorded.")
-        current?.attachment?.let { Text("Current file: ${it.fileName}") }
+        baseline?.attachment?.let { Text("File when this editor opened: ${it.fileName}") }
         OutlinedButton(enabled = !busy, onClick = {
             busy = true; reviewed = false; error = null; notice = null
             try { repo.featureRead(tenantId, StaffPermission.MANAGE_MONEY) { Unit }; choose.launch(arrayOf("application/pdf", "image/png", "image/jpeg")) }
             catch (e: Exception) { busy = false; error = e.message ?: "The document picker could not be opened." }
         }) { Text(if (busy) "Working…" else "Choose receipt document") }
         upload?.let { Text("Chosen: ${it.reference.fileName} · ${it.reference.mediaType} · ${it.reference.byteSize} bytes") }
-        if (current?.attachment != null) OperationsCheck(removing, { removing = it; reviewed = false }, "Remove current evidence; retain earlier files in history")
+        if (baseline?.attachment != null) OperationsCheck(removing, { removing = it; reviewed = false }, "Remove current evidence; retain earlier files in history")
         PosTextField(reason, { reason = it; reviewed = false }, "Reason for changing evidence", enabled = !busy)
-        if (reviewed) Text(if (removing) "Ready to record removal as revision ${(current?.version ?: 0) + 1}." else "Ready to save the chosen file as revision ${(current?.version ?: 0) + 1}.")
+        if (reviewed) Text(if (removing) "Ready to record removal as revision ${(baseline?.version ?: 0) + 1}." else "Ready to save the chosen file as revision ${(baseline?.version ?: 0) + 1}.")
         notice?.let { Text(it) }
         error?.let { InlineNotice("Receipt needs checking", it, NoticeTone.Danger) }
     }
