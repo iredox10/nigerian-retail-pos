@@ -1,0 +1,29 @@
+
+pos.android.AndroidAccountBundleTest:..
+pos.android.AndroidCatalogueParityTest:...
+pos.android.AndroidCloudOwnerFlowTest:...
+pos.android.AndroidCloudTest:...
+pos.android.AndroidCsvExportTest:.
+pos.android.AndroidCsvImportTest:....
+pos.android.AndroidCustomerParityTest:.
+pos.android.AndroidHeldDraftTest:.
+pos.android.AndroidOrderWorkflowTest:...
+pos.android.AndroidProductPhotoTest:.
+pos.android.AndroidPurchasingParityTest:..
+pos.android.AndroidReplenishmentParityTest:.
+pos.android.AndroidRepositoryTest:......
+pos.android.AndroidSecurityParityTest:....
+pos.android.AndroidStockAndCreditParityTest:..
+pos.android.AndroidSupplierInvoiceParityTest:.
+pos.android.documents.AndroidProductPhotoImportTest:..
+pos.android.documents.AndroidReceiptDesignTest:.
+pos.android.documents.AndroidReceiptDocumentTest:..
+pos.android.documents.AndroidReportDocumentTest:..
+pos.android.media.AndroidImageUploadTest:...
+pos.android.storage.AndroidSqliteDriverTest:....
+
+Time: 178.122
+
+OK (52 tests)
+
+
