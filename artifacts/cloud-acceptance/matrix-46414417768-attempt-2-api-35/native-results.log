@@ -1,0 +1,76 @@
+
+pos.android.AndroidAccountBundleTest:..
+pos.android.AndroidCatalogueParityTest:...
+pos.android.AndroidCloudOwnerFlowTest:
+Error in ownerPublishImageImportUnlockSyncAndRevokeUseTheRealApplicationBoundary(pos.android.AndroidCloudOwnerFlowTest):
+pos.cloud.client.CloudConnectionException: Could not reach the cloud server. Records remain saved on this device for retry.
+	at pos.cloud.client.HttpCloudTransport.exchange(HttpCloudTransport.kt:87)
+	at pos.cloud.client.HttpCloudTransport.register(HttpCloudTransport.kt:32)
+	at pos.cloud.client.CloudCoordinator.register(CloudCoordinator.kt:47)
+	at pos.android.AndroidCloudOwnerFlowTest.ownerPublishImageImportUnlockSyncAndRevokeUseTheRealApplicationBoundary(AndroidCloudOwnerFlowTest.kt:90)
+
+Error in ownerApprovedCodeConnectsAnEmptyNativeInstallationWithoutSendingLocalPasswords(pos.android.AndroidCloudOwnerFlowTest):
+pos.cloud.client.CloudConnectionException: Could not reach the cloud server. Records remain saved on this device for retry.
+	at pos.cloud.client.HttpCloudTransport.exchange(HttpCloudTransport.kt:87)
+	at pos.cloud.client.HttpCloudTransport.register(HttpCloudTransport.kt:32)
+	at pos.cloud.client.CloudCoordinator.register(CloudCoordinator.kt:47)
+	at pos.android.AndroidCloudOwnerFlowTest.ownerApprovedCodeConnectsAnEmptyNativeInstallationWithoutSendingLocalPasswords(AndroidCloudOwnerFlowTest.kt:138)
+.
+pos.android.AndroidCloudTest:..
+Error in nativeHttpsTransportPublishesAndDownloadsRealCloudRecords(pos.android.AndroidCloudTest):
+pos.cloud.client.CloudConnectionException: Could not reach the cloud server. Records remain saved on this device for retry.
+	at pos.cloud.client.HttpCloudTransport.exchange(HttpCloudTransport.kt:87)
+	at pos.cloud.client.HttpCloudTransport.register(HttpCloudTransport.kt:32)
+	at pos.android.AndroidCloudTest.nativeHttpsTransportPublishesAndDownloadsRealCloudRecords$lambda$0(AndroidCloudTest.kt:62)
+	at pos.android.AndroidCloudTest.$r8$lambda$dz0HaYPlXUc89sdFDQmKP6y1ofo(Unknown Source:0)
+	at pos.android.AndroidCloudTest$$ExternalSyntheticLambda3.invoke(D8$$SyntheticClass:0)
+	at pos.android.AndroidCloudTest.fixture(AndroidCloudTest.kt:26)
+	at pos.android.AndroidCloudTest.nativeHttpsTransportPublishesAndDownloadsRealCloudRecords(AndroidCloudTest.kt:58)
+
+pos.android.AndroidCsvExportTest:.
+pos.android.AndroidCsvImportTest:....
+pos.android.AndroidCustomerParityTest:.
+pos.android.AndroidHeldDraftTest:.
+pos.android.AndroidOrderWorkflowTest:...
+pos.android.AndroidProductPhotoTest:.
+pos.android.AndroidPurchasingParityTest:..
+pos.android.AndroidReplenishmentParityTest:.
+pos.android.AndroidRepositoryTest:......
+pos.android.AndroidSecurityParityTest:....
+pos.android.AndroidStockAndCreditParityTest:..
+pos.android.AndroidSupplierInvoiceParityTest:.
+pos.android.documents.AndroidProductPhotoImportTest:..
+pos.android.documents.AndroidReceiptDesignTest:.
+pos.android.documents.AndroidReceiptDocumentTest:..
+pos.android.documents.AndroidReportDocumentTest:..
+pos.android.media.AndroidImageUploadTest:...
+pos.android.storage.AndroidSqliteDriverTest:....
+
+Time: 78.431
+There were 3 failures:
+1) ownerPublishImageImportUnlockSyncAndRevokeUseTheRealApplicationBoundary(pos.android.AndroidCloudOwnerFlowTest)
+pos.cloud.client.CloudConnectionException: Could not reach the cloud server. Records remain saved on this device for retry.
+	at pos.cloud.client.HttpCloudTransport.exchange(HttpCloudTransport.kt:87)
+	at pos.cloud.client.HttpCloudTransport.register(HttpCloudTransport.kt:32)
+	at pos.cloud.client.CloudCoordinator.register(CloudCoordinator.kt:47)
+	at pos.android.AndroidCloudOwnerFlowTest.ownerPublishImageImportUnlockSyncAndRevokeUseTheRealApplicationBoundary(AndroidCloudOwnerFlowTest.kt:90)
+2) ownerApprovedCodeConnectsAnEmptyNativeInstallationWithoutSendingLocalPasswords(pos.android.AndroidCloudOwnerFlowTest)
+pos.cloud.client.CloudConnectionException: Could not reach the cloud server. Records remain saved on this device for retry.
+	at pos.cloud.client.HttpCloudTransport.exchange(HttpCloudTransport.kt:87)
+	at pos.cloud.client.HttpCloudTransport.register(HttpCloudTransport.kt:32)
+	at pos.cloud.client.CloudCoordinator.register(CloudCoordinator.kt:47)
+	at pos.android.AndroidCloudOwnerFlowTest.ownerApprovedCodeConnectsAnEmptyNativeInstallationWithoutSendingLocalPasswords(AndroidCloudOwnerFlowTest.kt:138)
+3) nativeHttpsTransportPublishesAndDownloadsRealCloudRecords(pos.android.AndroidCloudTest)
+pos.cloud.client.CloudConnectionException: Could not reach the cloud server. Records remain saved on this device for retry.
+	at pos.cloud.client.HttpCloudTransport.exchange(HttpCloudTransport.kt:87)
+	at pos.cloud.client.HttpCloudTransport.register(HttpCloudTransport.kt:32)
+	at pos.android.AndroidCloudTest.nativeHttpsTransportPublishesAndDownloadsRealCloudRecords$lambda$0(AndroidCloudTest.kt:62)
+	at pos.android.AndroidCloudTest.$r8$lambda$dz0HaYPlXUc89sdFDQmKP6y1ofo(Unknown Source:0)
+	at pos.android.AndroidCloudTest$$ExternalSyntheticLambda3.invoke(D8$$SyntheticClass:0)
+	at pos.android.AndroidCloudTest.fixture(AndroidCloudTest.kt:26)
+	at pos.android.AndroidCloudTest.nativeHttpsTransportPublishesAndDownloadsRealCloudRecords(AndroidCloudTest.kt:58)
+
+FAILURES!!!
+Tests run: 52,  Failures: 3
+
+

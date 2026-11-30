@@ -109,6 +109,7 @@ Live payment-provider work is deferred by the user on 27 November. Do not implem
 - [x] Existing Windows packaging CI passed, including MSI/EXE generation and native private-file permission checks (25 November run 45624687804).
 - [x] Existing cloud release v9, 15-minute GitHub readiness workflow and database backup schedule are deployed/configured.
 - [x] Run the current 49-case native suite on isolated API 30, 32 and 35 emulators with no failures/skips.
+- [ ] Resolve the repeated API 35 hosted-cloud reachability failures and re-establish a passing current native cloud gate; preserve the earlier all-52 passes and successful 19-screen offline photo evidence separately.
 - [ ] Update and verify a physical Android installation without clearing existing phone data (emulator was requested for this batch).
 - [ ] Actual two-device QR/camera pairing and account recovery journeys.
 - [x] Verify actual scheduled readiness-job execution and automatic database-backup completion (28 November evidence).
