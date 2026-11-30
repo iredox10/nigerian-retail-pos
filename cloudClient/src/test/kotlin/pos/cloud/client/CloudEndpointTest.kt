@@ -9,6 +9,15 @@ class CloudEndpointTest {
         assertEquals("http://10.0.2.2:8080",CloudEndpoint.parse("http://10.0.2.2:8080",true).url)
         assertFails {CloudEndpoint.parse("http://example.test",true)}
     }
+    @Test fun unreachableEndpointRetainsNetworkCauseBehindTheSafeRetryMessage() {
+        val port=java.net.ServerSocket(0,0,java.net.InetAddress.getByName("127.0.0.1")).use {it.localPort}
+        val endpoint=CloudEndpoint.parse("http://127.0.0.1:$port",true)
+        val error=assertFailsWith<CloudConnectionException> {
+            HttpCloudTransport(connectTimeoutMillis=500,readTimeoutMillis=500).capabilities(endpoint)
+        }
+        assertIs<java.io.IOException>(error.cause)
+        assertEquals("Could not reach the cloud server. Records remain saved on this device for retry.",error.message)
+    }
     @Test fun checkpointsPersistIdentityAndRejectCorruptionRatherThanResetting() {
         val files=PrivateCloudFiles(java.nio.file.Files.createTempDirectory("cloud-files"))
         val first=CloudStateStore(files).installationId

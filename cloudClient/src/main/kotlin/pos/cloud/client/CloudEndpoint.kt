@@ -25,4 +25,4 @@ data class CloudEndpoint private constructor(val url: String, val developmentHtt
 }
 
 class CloudHttpException(val status: Int, val code: String, message: String, val retryAfterSeconds: Long? = null) : RuntimeException(message)
-class CloudConnectionException(message: String) : RuntimeException(message)
+class CloudConnectionException(message: String, cause: Throwable? = null) : RuntimeException(message, cause)

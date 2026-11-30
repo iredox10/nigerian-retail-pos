@@ -84,7 +84,7 @@ class HttpCloudTransport(
             return decoded.use {readBounded(it,maximumBytes)}
         } catch(e:CloudHttpException) {throw e}
         catch(e:IllegalArgumentException) {throw e}
-        catch(_:Exception) {throw CloudConnectionException("Could not reach the cloud server. Records remain saved on this device for retry.")}
+        catch(e:Exception) {throw CloudConnectionException("Could not reach the cloud server. Records remain saved on this device for retry.",e)}
         finally {connection.disconnect()}
     }
     private fun readBounded(input:InputStream,limit:Int):String {
