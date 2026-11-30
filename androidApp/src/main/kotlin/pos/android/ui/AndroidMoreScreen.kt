@@ -1,5 +1,6 @@
 package pos.android.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.*
@@ -27,6 +28,9 @@ private data class AndroidTool(val name: String, val description: String, val pe
 fun AndroidMoreScreen(repo: PosRepository, tenantId: String, access: StaffAccess, session: StaffSession, onChanged: () -> Unit, onCloud: () -> Unit = {}) = key(tenantId, session.token) {
     var tool by rememberSaveable { mutableStateOf<String?>(null) }
     val tools = listOf(
+        AndroidTool("Help", "Offline guidance and an isolated practice shop", StaffPermission.SELL),
+        AndroidTool("Local app checks", "Review measured checks and a redacted report", StaffPermission.BACKUP),
+        AndroidTool("Customer debt ageing", "Classify reconciled debt using explicit WAT dates", StaffPermission.MANAGE_CUSTOMERS),
         AndroidTool("Connected devices", "Use your shop on a phone or computer", StaffPermission.BACKUP),
         AndroidTool("CSV import", "Review new goods or update the existing catalogue", StaffPermission.MANAGE_STOCK),
         AndroidTool("Import product photos", "Review main photos matched by SKU or barcode", StaffPermission.MANAGE_STOCK),
@@ -42,8 +46,12 @@ fun AndroidMoreScreen(repo: PosRepository, tenantId: String, access: StaffAccess
         AndroidTool("Customer disputes", "Review receipt disputes and record outcomes", StaffPermission.MANAGE_CUSTOMERS),
         AndroidTool("Reorder suggestions", "Review stock needs from saved local records", StaffPermission.MANAGE_STOCK),
         AndroidTool("Stock value & costs", "Read FIFO sources and incomplete cost coverage", StaffPermission.MANAGE_STOCK),
+        AndroidTool("Price lists", "Set quantity and customer prices", StaffPermission.MANAGE_STOCK),
+        AndroidTool("Minimum prices", "Set selling floors and retain policy history", StaffPermission.MANAGE_SETTINGS),
+        AndroidTool("Promotions", "Manage dated offers and qualifying quantities", StaffPermission.MANAGE_STOCK),
+        AndroidTool("Repacking", "Review stock used and goods produced", StaffPermission.MANAGE_STOCK),
         AndroidTool("Bundles", "Review and sell saved groups of stock items", StaffPermission.SELL),
-        AndroidTool("Variant matrices", "Read independently stocked option creation history", StaffPermission.MANAGE_STOCK),
+        AndroidTool("Variant matrices", "Create independently stocked options and review family history", StaffPermission.MANAGE_STOCK),
         AndroidTool("Activity history", "Who recorded each local business change", StaffPermission.VIEW_REPORTS),
         AndroidTool("Shop & receipt details", "Shop identity and receipt wording", StaffPermission.MANAGE_SETTINGS),
         AndroidTool("Encrypted backup", "Save and restore local shop records", StaffPermission.BACKUP),
@@ -52,10 +60,16 @@ fun AndroidMoreScreen(repo: PosRepository, tenantId: String, access: StaffAccess
         AndroidTool("Staff", "Owner-controlled local staff access", StaffPermission.MANAGE_STAFF),
     ).filter { session.role.allows(it.permission) && (it.name != "Stock value & costs" || session.role.allows(StaffPermission.VIEW_REPORTS)) }
     val selected = tools.singleOrNull { it.name == tool }
+    BackHandler(enabled = selected != null) { tool = null }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (selected != null) {
             TextButton({ tool = null }, Modifier.heightIn(min = 48.dp)) { Text("Back to shop tools") }
             when (selected.name) {
+                "Activity history" -> AndroidActivityHistoryScreen(repo, tenantId)
+                "Help" -> AndroidHelpScreen()
+                "Local app checks" -> AndroidDiagnosticsScreen(repo, tenantId)
+                "Customer debt ageing" -> AndroidCustomerAgeingScreen(repo, tenantId)
+                "Stock value & costs" -> AndroidStockCostsScreen(repo, tenantId, onChanged)
                 "Owner recovery" -> if(session.role==StaffRole.OWNER) AndroidOwnerRecoveryScreen(access,session) else Text("Owner sign-in is required.")
                 "Cash handover" -> AndroidHandoverScreen(repo,tenantId,access,session,onChanged)
                 "Orders" -> AndroidOrdersScreen(repo,tenantId,onChanged)
@@ -72,7 +86,12 @@ fun AndroidMoreScreen(repo: PosRepository, tenantId: String, access: StaffAccess
                 "Staff" -> AndroidStaffTools(access, session, onChanged)
                 "Customer advances" -> AndroidCustomerAdvancesScreen(repo, tenantId, onChanged)
                 "Customer disputes" -> AndroidCustomerDisputesScreen(repo, tenantId, onChanged)
-                "Bundles" -> AndroidBundlesScreen(repo, tenantId, onChanged)
+                "Bundles" -> AndroidBundlesScreen(repo, tenantId, onChanged, canManage = session.role.allows(StaffPermission.MANAGE_STOCK))
+                "Variant matrices" -> AndroidVariantMatrixScreen(repo, tenantId, onChanged)
+                "Repacking" -> AndroidRepackingScreen(repo, tenantId, onChanged)
+                "Price lists" -> AndroidPriceListsScreen(repo, tenantId, onChanged)
+                "Minimum prices" -> AndroidMinimumPricesScreen(repo, tenantId, onChanged)
+                "Promotions" -> AndroidPromotionsScreen(repo, tenantId, onChanged)
                 "Shop & receipt details" -> AndroidShopSettingsScreen(repo, tenantId, onChanged)
                 "Encrypted backup" -> AndroidBackupScreen(repo, tenantId, WorkspaceAccess(), { onChanged() })
                 else -> AndroidReadOnlyTools(repo, tenantId, selected.name)
@@ -99,7 +118,7 @@ private fun AndroidLocalReports(repo:PosRepository,tenantId:String) = AndroidRep
 private data class AndroidSupplierData(val profiles: List<SupplierProfile>, val receipts: List<Pair<StockReceipt, Long>>, val credits: List<SupplierCreditBalance>)
 
 @Composable
-private fun AndroidSupplierTools(repo: PosRepository, tenantId: String, onChanged: () -> Unit) {
+internal fun AndroidSupplierTools(repo: PosRepository, tenantId: String, onChanged: () -> Unit) {
     var revision by remember { mutableIntStateOf(0) }
     var add by remember { mutableStateOf(false) }
     var archived by remember {mutableStateOf(false)}
@@ -107,6 +126,8 @@ private fun AndroidSupplierTools(repo: PosRepository, tenantId: String, onChange
     var history by remember {mutableStateOf<SupplierProfile?>(null)}
     var statement by remember {mutableStateOf<SupplierProfile?>(null)}
     var invoices by remember {mutableStateOf<SupplierProfile?>(null)}
+    var receiptHistory by remember { mutableStateOf<StockReceipt?>(null) }
+    var historical by remember { mutableStateOf(false) }
     var paying by remember { mutableStateOf<Pair<StockReceipt, Long>?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
     val loaded = operationsLoad(repo, tenantId, revision) {
@@ -118,10 +139,13 @@ private fun AndroidSupplierTools(repo: PosRepository, tenantId: String, onChange
     history?.let {profile ->AndroidSupplierProfileHistory(repo,tenantId,profile,{history=null})}
     statement?.let {profile ->AndroidSupplierStatement(repo,tenantId,profile,{statement=null})}
     invoices?.let {profile ->AndroidSupplierInvoices(repo,tenantId,profile,{invoices=null}) {changed("Supplier invoice metadata saved")}}
+    receiptHistory?.let { receipt -> AndroidSupplierReceiptHistory(repo, tenantId, receipt, { receiptHistory = null }) { changed("Supplier receipt history updated") } }
+    if (historical) AndroidHistoricalSupplierStatements(repo, tenantId, { historical = false })
     paying?.let { (receipt, owed) -> AndroidSupplierPayment(repo, tenantId, receipt, owed, { paying = null }) { paying = null; changed("Supplier cash payment saved") } }
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
         item { SectionHeader("Suppliers", "Profiles, purchase balances and cash payments.") }
         item { PosButton("Add supplier", { add = true }, Modifier.fillMaxWidth()) }
+        item { OutlinedButton({ historical = true }) { Text("Historical name-only supplier statements") } }
         item {Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             FilterChip(!archived,{archived=false},label={Text("Active suppliers")})
             FilterChip(archived,{archived=true},label={Text("Archived suppliers")})
@@ -129,7 +153,7 @@ private fun AndroidSupplierTools(repo: PosRepository, tenantId: String, onChange
         notice?.let { item { InlineNotice(it, tone = NoticeTone.Success) } }
         item { OperationsLoadState(loaded, "suppliers", { revision++ }) }
         loaded?.getOrNull()?.let { data ->
-            if (data.profiles.isEmpty()) item { EmptyState("No supplier profiles yet", "Add a supplier to keep a stable account identity.") }
+            if (data.profiles.none { it.archived == archived }) item { EmptyState(if (archived) "No archived suppliers" else "No active supplier profiles", "Change the filter or add a supplier to keep a stable account identity.") }
             items(data.profiles.filter {it.archived==archived}, key = { it.id }) { supplier -> OperationsCard {
                 Text(supplier.details.name, style = MaterialTheme.typography.titleMedium)
                 supplier.details.phone?.let { Text(it) }
@@ -148,6 +172,7 @@ private fun AndroidSupplierTools(repo: PosRepository, tenantId: String, onChange
                 Text("${receipt.supplierName.ifBlank { "Cash purchase" }} · ${receipt.createdAt.take(10)}")
                 LabelValueRow("Original buying total", money(receipt.totalCostMinor))
                 LabelValueRow("Still owed on this receipt", money(owed), emphasized = true)
+                OutlinedButton({ receiptHistory = receipt }) { Text("Payments, returns and receipt history") }
                 if (owed > 0) PosButton("Record supplier payment", { paying = receipt to owed }, Modifier.fillMaxWidth())
             } }
             item { Text("Saved supplier credits", style = MaterialTheme.typography.titleMedium) }

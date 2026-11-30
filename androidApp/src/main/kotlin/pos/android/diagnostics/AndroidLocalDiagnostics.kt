@@ -10,6 +10,7 @@ import java.time.Instant
 
 /** Only typed technical fields can enter the review or export. Raw errors, paths and SQL rows never do. */
 enum class AndroidCheckState { PASSED, FAILED, UNAVAILABLE, NOT_CHECKED }
+@ConsistentCopyVisibility
 data class AndroidLocalDiagnosticReport internal constructor(
     val generatedAt:Instant,val sdk:Int,val appVersion:String?,
     val sqlite:AndroidCheckState,val storageWrite:AndroidCheckState,val storageCleanup:AndroidCheckState,

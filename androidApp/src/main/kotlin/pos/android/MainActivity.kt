@@ -13,6 +13,8 @@ import androidx.compose.foundation.rememberScrollState
 import kotlinx.coroutines.launch
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -151,7 +153,7 @@ private fun AndroidApp(repo:PosRepository,access:StaffAccess,installLock:((()->U
                     onRequestApproval={lines,operation,response ->
                         approvalRequest=repo.minimumPriceApprovalRequest(current.id,operation,lines);approvalResponse=response
                     }, allowDiscounts=allowed(StaffPermission.DISCOUNT))
-                "Sales" -> if(allowed(StaffPermission.VIEW_SALES)) AndroidSalesScreen(repo,current.id) {receipt=it} else Text("Your role cannot view sales.")
+                "Sales" -> if(allowed(StaffPermission.VIEW_SALES)) AndroidSalesScreen(repo,current.id,onReceipt={receipt=it},onChanged={changed()}) else Text("Your role cannot view sales.")
                 "Stock" -> if(allowed(StaffPermission.MANAGE_STOCK)) AndroidStockScreen(repo,current.id) {changed()} else Text("Your role cannot manage stock.")
                 "Customers" -> if(allowed(StaffPermission.MANAGE_CUSTOMERS)) AndroidCustomersScreen(repo,current.id) {changed()} else Text("Your role cannot manage customers.")
                 "Money" -> if(allowed(StaffPermission.MANAGE_MONEY)) AndroidMoneyScreen(repo,current.id) {changed()} else Text("Your role cannot manage money.")
@@ -164,7 +166,7 @@ private fun AndroidApp(repo:PosRepository,access:StaffAccess,installLock:((()->U
           listOf("Sell","Sales","Stock","Customers","Money","More").chunked(3).forEach { destinations ->
           Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly) {
             destinations.forEach {item ->
-                TextButton({route=item;receipt=null},contentPadding=PaddingValues(horizontal=3.dp,vertical=12.dp),modifier=Modifier.weight(1f)) {
+                TextButton({route=item;receipt=null},contentPadding=PaddingValues(horizontal=3.dp,vertical=12.dp),modifier=Modifier.weight(1f).semantics { selected=route==item }) {
                     PosIcon(destinationIcon(item), Modifier.size(18.dp), tint=if(route==item)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.width(6.dp))
                     Text(item,style=MaterialTheme.typography.labelLarge,color=if(route==item)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,maxLines=1)

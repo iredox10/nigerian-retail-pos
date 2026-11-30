@@ -19,11 +19,11 @@ import pos.ui.components.*
 import java.util.UUID
 
 @Composable
-internal fun AndroidExpenseEvidenceScreen(repo: PosRepository, tenantId: String) = key(tenantId) {
+internal fun AndroidExpenseEvidenceScreen(repo: PosRepository, tenantId: String, onChanged: () -> Unit = {}) = key(tenantId) {
     var revision by remember { mutableIntStateOf(0) }
     var selected by remember { mutableStateOf<Expense?>(null) }
     val loaded = operationsLoad(repo, tenantId, revision) { repo.featureRead(tenantId, StaffPermission.MANAGE_MONEY) { expenses(tenantId) } }
-    selected?.let { expense -> AndroidExpenseEvidenceDetails(repo, tenantId, expense, { selected = null }) }
+    selected?.let { expense -> AndroidExpenseEvidenceDetails(repo, tenantId, expense, { selected = null }, onChanged) }
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
         item { SectionHeader("Expense receipts and evidence", "Attach original PDF, PNG or JPEG documents to saved cash expenses.") }
         item { Text("Evidence does not change an expense or drawer cash. Files are limited to 1 MB each, with 8 MB of retained expense evidence per shop.") }
@@ -39,7 +39,7 @@ internal fun AndroidExpenseEvidenceScreen(repo: PosRepository, tenantId: String)
 }
 
 @Composable
-private fun AndroidExpenseEvidenceDetails(repo: PosRepository, tenantId: String, expense: Expense, dismiss: () -> Unit) {
+private fun AndroidExpenseEvidenceDetails(repo: PosRepository, tenantId: String, expense: Expense, dismiss: () -> Unit, onChanged: () -> Unit) {
     var revision by remember { mutableIntStateOf(0) }
     var changing by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf<String?>(null) }
@@ -47,7 +47,7 @@ private fun AndroidExpenseEvidenceDetails(repo: PosRepository, tenantId: String,
     val loaded = operationsLoad(repo, tenantId, expense.id to revision) { repo.expenseAttachmentHistory(tenantId, expense.id) }
     if (changing) {
         AndroidExpenseEvidenceEditor(repo, tenantId, expense, loaded?.getOrNull()?.lastOrNull(), { changing = false }) {
-            changing = false; revision++; notice = "Receipt evidence saved on this device. Earlier files remain in history."
+            changing = false; revision++; notice = "Receipt evidence saved on this device. Earlier files remain in history."; onChanged()
         }
         return
     }

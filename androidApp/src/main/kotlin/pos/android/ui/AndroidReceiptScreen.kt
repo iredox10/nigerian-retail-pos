@@ -14,7 +14,6 @@ import kotlinx.coroutines.withContext
 import pos.android.documents.*
 import pos.output.BusinessDocumentKind
 import pos.data.PosRepository
-import pos.data.featureRead
 import pos.domain.StaffPermission
 import kotlinx.coroutines.CancellationException
 import pos.ui.components.*

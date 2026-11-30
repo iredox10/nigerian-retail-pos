@@ -1,5 +1,6 @@
 package pos.android.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
@@ -15,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import pos.android.documents.closeReviewedAndroidCash
 import pos.data.*
 import pos.domain.*
 import pos.ui.components.*
@@ -25,6 +27,11 @@ import java.util.UUID
 fun AndroidStockScreen(repo: PosRepository, tenantId: String, onChanged: () -> Unit) = key(tenantId) {
     var revision by remember { mutableIntStateOf(0) }
     var search by rememberSaveable { mutableStateOf("") }
+    var favourites by rememberSaveable { mutableStateOf(false) }
+    var lowStock by rememberSaveable { mutableStateOf(false) }
+    var category by rememberSaveable { mutableStateOf<String?>(null) }
+    var filtersOpen by remember { mutableStateOf(false) }
+    var categoryMenu by remember { mutableStateOf(false) }
     var archived by rememberSaveable { mutableStateOf(false) }
     var managing by remember { mutableStateOf<Product?>(null) }
     var add by remember { mutableStateOf(false) }
@@ -37,17 +44,36 @@ fun AndroidStockScreen(repo: PosRepository, tenantId: String, onChanged: () -> U
     if (add) AddAndroidItem(repo, tenantId, { add = false }) { add = false; changed("Item saved on this device") }
     receive?.let { product -> ReceiveAndroidStock(repo, tenantId, product, { receive = null }) { receive = null; changed("Stock received on this device") } }
     count?.let { product -> CountAndroidStock(repo, tenantId, product, { count = null }) { count = null; changed("Stock count saved with its correction history") } }
+    if (filtersOpen) AlertDialog(onDismissRequest = { filtersOpen = false }, title = { Text("Stock filters") }, text = {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            OperationsCheck(favourites, { favourites = it }, "Favourites only")
+            OperationsCheck(lowStock, { lowStock = it }, "Low stock only · saved reorder thresholds")
+            Box {
+                OutlinedButton({ categoryMenu = true }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(category ?: "All categories") }
+                DropdownMenu(categoryMenu, { categoryMenu = false }) {
+                    DropdownMenuItem(text = { Text("All categories") }, onClick = { category = null; categoryMenu = false })
+                    loaded?.getOrNull().orEmpty().mapNotNull { it.category }.distinct().sorted().forEach { value ->
+                        DropdownMenuItem(text = { Text(value) }, onClick = { category = value; categoryMenu = false })
+                    }
+                }
+            }
+        }
+    }, confirmButton = { TextButton({ filtersOpen = false }) { Text("Done") } }, dismissButton = {
+        TextButton({ favourites = false; lowStock = false; category = null }) { Text("Clear filters") }
+    })
     LazyColumn(Modifier.fillMaxSize().imePadding(), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
         item { SectionHeader("Stock", "Know what is available and record what came in.") }
         item { PosButton("Add item", { add = true }, modifier = Modifier.fillMaxWidth()) }
         item { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(!archived, { archived = false }, label = { Text("Active items") })
             FilterChip(archived, { archived = true }, label = { Text("Archived items") })
+            TextButton({ filtersOpen = true }, Modifier.heightIn(min = 48.dp)) { Text("Filters") }
         } }
+        if (favourites || lowStock || category != null) item { TextButton({ favourites = false; lowStock = false; category = null }) { Text("Clear stock filters") } }
         notice?.let { item { InlineNotice(it, tone = NoticeTone.Success) } }
         item { PosTextField(search, { search = it }, "Search for an item", hint = "Name, SKU, category or barcode") }
         item { OperationsLoadState(loaded, "stock", { revision++ }) }
-        val products = loaded?.getOrNull().orEmpty().filter { it.archived == archived && it.matchesCatalogueSearch(search) }
+        val products = stockBrowseRows(loaded?.getOrNull().orEmpty(), search, archived, favourites, lowStock, category)
         if (loaded?.isSuccess == true && products.isEmpty()) item { EmptyState("No matching items", if (archived) "Archived goods stay recorded here. Use Manage item to restore them." else "Add an item or change your search.") }
         items(products, key = { it.id }) { product ->
             OperationsCard {
@@ -221,6 +247,7 @@ fun AndroidCustomersScreen(repo: PosRepository, tenantId: String, onChanged: () 
     var history by remember { mutableStateOf<Customer?>(null) }
     var editing by remember { mutableStateOf<Customer?>(null) }
     var contactHistory by remember { mutableStateOf<Customer?>(null) }
+    var accounts by remember { mutableStateOf<Customer?>(null) }
     var statement by remember { mutableStateOf<Customer?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
     val loaded = operationsLoad(repo, tenantId, revision) { repo.customers(tenantId) }
@@ -230,6 +257,7 @@ fun AndroidCustomersScreen(repo: PosRepository, tenantId: String, onChanged: () 
     history?.let { customer -> AndroidCustomerHistory(repo, tenantId, customer, { history = null }) }
     editing?.let { customer -> AndroidCustomerProfileEditor(repo, tenantId, customer, { editing = null }) { editing = null; changed("Customer details saved; existing debt retained") } }
     contactHistory?.let { customer -> AndroidCustomerProfileHistory(repo, tenantId, customer, { contactHistory = null }) }
+    accounts?.let { customer -> AndroidCustomerAccountTools(repo, tenantId, customer, { accounts = null }) { accounts = null; changed("Customer account correction saved with history") } }
     statement?.let { customer -> AndroidCustomerStatement(repo, tenantId, customer, { statement = null }) }
     LazyColumn(Modifier.fillMaxSize().imePadding(), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
         item { SectionHeader("Customers", "Keep customer debt separate from money you hold for them.") }
@@ -249,6 +277,7 @@ fun AndroidCustomersScreen(repo: PosRepository, tenantId: String, onChanged: () 
                     OutlinedButton({ history = customer }, Modifier.weight(1f).heightIn(min = 48.dp)) { Text("History") }
                     Button({ repaying = customer }, Modifier.weight(1f).heightIn(min = 48.dp), enabled = customer.balanceMinor > 0) { Text("Record payment") }
                 }
+                OutlinedButton({ accounts = customer }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Payments and debt corrections") }
                 OutlinedButton({ editing = customer }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Manage customer") }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton({ contactHistory = customer }, Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Contact history") }
@@ -337,6 +366,14 @@ private data class AndroidMoneyData(val active: CashShift?, val expected: Long?,
 
 @Composable
 fun AndroidMoneyScreen(repo: PosRepository, tenantId: String, onChanged: () -> Unit) = key(tenantId) {
+    var advanced by remember { mutableStateOf<String?>(null) }
+    BackHandler(enabled = advanced != null) { advanced = null }
+    if (advanced != null) {
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            TextButton({ advanced = null }) { Text("Back to money") }
+            if (advanced == "owner") AndroidOwnerCashScreen(repo, tenantId, onChanged) else AndroidExpenseEvidenceScreen(repo, tenantId, onChanged)
+        }
+    } else {
     var revision by remember { mutableIntStateOf(0) }
     var action by remember { mutableStateOf<String?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
@@ -345,11 +382,13 @@ fun AndroidMoneyScreen(repo: PosRepository, tenantId: String, onChanged: () -> U
         AndroidMoneyData(active, active?.let { repo.expectedCash(tenantId, it.id) }, repo.cashShifts(tenantId), active?.let { repo.cashEntries(tenantId, it.id) }.orEmpty())
     }
     val data = loaded?.getOrNull()
-    action?.let { kind -> AndroidMoneyAction(repo, tenantId, kind, data?.active, data?.expected, { action = null }) {
+    action?.let { kind -> AndroidMoneyAction(repo, tenantId, kind, data?.active, { action = null }) {
         action = null; revision++; notice = "Cash record saved on this device"; onChanged()
     } }
     LazyColumn(Modifier.fillMaxSize().imePadding(), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
         item { SectionHeader("Money", "Cash counted and recorded in this device's shared drawer.") }
+        item { OutlinedButton({ advanced = "owner" }, Modifier.fillMaxWidth()) { Text("Owner money in or out") } }
+        item { OutlinedButton({ advanced = "evidence" }, Modifier.fillMaxWidth()) { Text("Expense receipts and evidence") } }
         notice?.let { item { InlineNotice(it, tone = NoticeTone.Success) } }
         item { OperationsLoadState(loaded, "cash drawer", { revision++ }) }
         if (loaded?.isSuccess == true) {
@@ -362,6 +401,7 @@ fun AndroidMoneyScreen(repo: PosRepository, tenantId: String, onChanged: () -> U
                     } else {
                         LabelValueRow("Cash expected", money(requireNotNull(data.expected)), emphasized = true)
                         LabelValueRow("Opening cash", money(data.active.openingMinor))
+                        AndroidSavedCashCount("Opening count sheet", data.active.openingCount)
                         Text("Bank transfers and card terminal portions are excluded.", style = MaterialTheme.typography.bodySmall)
                         PosButton("Record expense", { action = "expense" }, modifier = Modifier.fillMaxWidth())
                         OutlinedButton({ action = "close" }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Count and close cash") }
@@ -385,38 +425,53 @@ fun AndroidMoneyScreen(repo: PosRepository, tenantId: String, onChanged: () -> U
                     LabelValueRow("Expected", money(requireNotNull(shift.expectedMinor)))
                     LabelValueRow("Counted", money(requireNotNull(shift.countedMinor)))
                     LabelValueRow("Difference", money(requireNotNull(shift.countedMinor) - requireNotNull(shift.expectedMinor)))
+                    AndroidSavedCashCount("Opening count sheet", shift.openingCount)
+                    AndroidSavedCashCount("Closing count sheet", shift.closingCount)
+                    if (shift.blindClosing) Text("Counted without showing expected cash in the count form")
                 }
             }
         }
     }
+    }
 }
 
 @Composable
-private fun AndroidMoneyAction(repo: PosRepository, tenantId: String, kind: String, shift: CashShift?, expected: Long?, dismiss: () -> Unit, saved: () -> Unit) {
+private fun AndroidMoneyAction(repo: PosRepository, tenantId: String, kind: String, shift: CashShift?, dismiss: () -> Unit, saved: () -> Unit) {
     var amount by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("") }
     var description by rememberSaveable { mutableStateOf("") }
+    var denominations by rememberSaveable { mutableStateOf(false) }
+    var countInputs by remember { mutableStateOf(emptyMap<Long, String>()) }
+    var blind by rememberSaveable { mutableStateOf(false) }
+    var closingReview by remember { mutableStateOf<Pair<String, Long>?>(null) }
     var reviewed by remember { mutableStateOf(false) }
     var confirmed by remember { mutableStateOf(false) }
     val operation = rememberSaveable { UUID.randomUUID().toString() }
     val title = when (kind) { "open" -> "Open cash drawer"; "close" -> "Count and close cash"; else -> "Record expense" }
     OperationsDialog(title, dismiss, if (reviewed) "Save cash record" else "Review cash record", action = {
-        val value = requireNotNull(parseNaira(amount)) { "Enter an exact cash amount." }
+        val count = if (denominations && kind != "expense") requireNotNull(cashCountFromInputs(countInputs)) { "Enter a valid denomination count, including explicit zero for an empty drawer." } else null
+        val value = count?.totalMinor ?: requireNotNull(parseNaira(amount)) { "Enter an exact cash amount." }
+        val blindCount = blind
         require(value >= 0 && (kind != "expense" || value > 0)) { "Enter a valid non-negative amount." }
         if (kind == "expense") require(category.isNotBlank() && description.isNotBlank()) { "Enter an expense category and description." }
-        if (!reviewed) reviewed = true
+        if (!reviewed) {
+            if (kind == "close") closingReview = withContext(Dispatchers.IO) {
+                repo.featureRead(tenantId, StaffPermission.MANAGE_MONEY) {
+                    val active = requireNotNull(activeCashShift(tenantId)) { "This drawer is no longer open. Reopen Money." }
+                    require(active.id == shift?.id) { "The active drawer changed. Reopen the count." }
+                    active.id to expectedCash(tenantId, active.id)
+                }
+            }
+            reviewed = true
+        }
         else {
             require(confirmed) { "Confirm this actual cash count or payment." }
             withContext(Dispatchers.IO) {
                 when (kind) {
-                    "open" -> repo.openCashShift(tenantId, value)
+                    "open" -> repo.openCashShift(tenantId, value, count)
                     "close" -> {
-                        synchronized(repo) {
-                            val original = requireNotNull(shift) { "Reopen the cash count before continuing." }
-                            val current = repo.cashShifts(tenantId).single { it.id == original.id }
-                            if (current.closedAt == null) require(repo.activeCashShift(tenantId)?.id == original.id && repo.expectedCash(tenantId, original.id) == expected) { "Cash changed after review. Reopen the count and review it again." }
-                            repo.closeCashShift(tenantId, original.id, value)
-                        }
+                        val checked = requireNotNull(closingReview) { "Review the cash count again." }
+                        repo.closeReviewedAndroidCash(tenantId, checked.first, checked.second, value, count, blindCount)
                     }
                     else -> repo.recordExpense(tenantId, category, description, value, operation)
                 }
@@ -428,13 +483,20 @@ private fun AndroidMoneyAction(repo: PosRepository, tenantId: String, kind: Stri
             PosTextField(category, { category = it; reviewed = false; confirmed = false }, "Expense category", hint = "Transport, fuel, rent…")
             PosTextField(description, { description = it; reviewed = false; confirmed = false }, "What was paid for?")
         }
-        PosTextField(amount, { amount = it; reviewed = false; confirmed = false }, when (kind) { "open" -> "Opening cash counted (₦)"; "close" -> "Cash counted (₦)"; else -> "Cash paid (₦)" })
+        if (kind != "expense") {
+            OperationsCheck(denominations, { denominations = it; reviewed = false; confirmed = false }, "Count notes and coins")
+            if (kind == "close") OperationsCheck(blind, { blind = it; reviewed = false; confirmed = false }, "Hide expected cash in this count form")
+        }
+        if (denominations && kind != "expense") AndroidCashCountFields(countInputs) { countInputs = it; reviewed = false; confirmed = false }
+        else PosTextField(amount, { amount = it; reviewed = false; confirmed = false }, when (kind) { "open" -> "Opening cash counted (₦)"; "close" -> "Cash counted (₦)"; else -> "Cash paid (₦)" })
         if (reviewed) {
-            val value = requireNotNull(parseNaira(amount))
+            val value = if (denominations && kind != "expense") requireNotNull(cashCountFromInputs(countInputs)).totalMinor else requireNotNull(parseNaira(amount))
             LabelValueRow(if (kind == "expense") "Cash leaving drawer" else "Actual cash counted", money(value), emphasized = true)
             if (kind == "close") {
-                LabelValueRow("Cash expected", money(requireNotNull(expected)))
-                LabelValueRow("Difference retained in history", money(value - expected))
+                if (!blind) {
+                    LabelValueRow("Cash expected", money(requireNotNull(closingReview).second))
+                    LabelValueRow("Difference retained in history", money(value - requireNotNull(closingReview).second))
+                } else Text("Expected cash and the difference will be shown after closing. Earlier balances may already have been visible on Money.")
                 Text("Closing preserves any shortage or excess. It does not alter earlier sales or payments.")
             }
             OperationsCheck(confirmed, { confirmed = it }, if (kind == "expense") "I paid this cash expense." else "I counted this actual cash.")
@@ -443,14 +505,20 @@ private fun AndroidMoneyAction(repo: PosRepository, tenantId: String, kind: Stri
 }
 
 @Composable
-fun AndroidSalesScreen(repo: PosRepository, tenantId: String, onReceipt: (String) -> Unit) = key(tenantId) {
+fun AndroidSalesScreen(repo: PosRepository, tenantId: String, onReceipt: (String) -> Unit, onChanged: () -> Unit = {}) = key(tenantId) {
     var revision by remember { mutableIntStateOf(0) }
+    var from by rememberSaveable { mutableStateOf("") }
+    var through by rememberSaveable { mutableStateOf("") }
+    val period = remember(from, through) { runCatching { salesBrowsePeriod(from, through) } }
     var search by rememberSaveable { mutableStateOf("") }
     var selected by remember { mutableStateOf<Sale?>(null) }
+    var exchanging by remember { mutableStateOf<Sale?>(null) }
+    var creditReturning by remember { mutableStateOf<Sale?>(null) }
     var returning by remember { mutableStateOf<Sale?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
     val loaded = operationsLoad(repo, tenantId, revision) { repo.sales(tenantId) }
     selected?.let { sale ->
+        val returns = operationsLoad(repo, tenantId, sale.id to revision) { repo.saleReturns(tenantId, sale.id) }
         AlertDialog(onDismissRequest = { selected = null }, title = { Text("Receipt ${sale.id.takeLast(8)}") }, text = {
             Column(Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(sale.createdAt.take(19).replace('T', ' ') + " UTC")
@@ -467,21 +535,42 @@ fun AndroidSalesScreen(repo: PosRepository, tenantId: String, onReceipt: (String
                 sale.note?.let { Text(it) }
                 OutlinedButton({ selected = null; onReceipt(sale.id) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Print or share receipt") }
                 if (sale.externalPayments.isEmpty() && sale.creditMinor == 0L && sale.exchange == null && sale.orderPayment == null) {
+                    OutlinedButton({ selected = null; exchanging = sale }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Exchange items") }
                     OutlinedButton({ selected = null; returning = sale }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Return items") }
-                } else Text("Returns for credit, external portions, exchanges and order collections are not available in this Android screen yet.", style = MaterialTheme.typography.bodySmall)
+                } else if (sale.externalPayments.isEmpty() && sale.creditMinor > 0 && sale.exchange == null && sale.orderPayment == null) {
+                    OutlinedButton({ selected = null; creditReturning = sale }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Return credit-sale items") }
+                } else Text("Returns for external-payment portions, exchange receipts and order collections are unavailable here. Original payment status is retained.", style = MaterialTheme.typography.bodySmall)
+                OperationsLoadState(returns, "saved returns", null)
+                returns?.getOrNull()?.forEach { event ->
+                    HorizontalDivider()
+                    Text("Return ${event.id.takeLast(8)} · ${event.createdAt.take(19)} UTC")
+                    Text(event.reason)
+                    LabelValueRow("Cash refunded", money(event.refundMinor))
+                    LabelValueRow("Customer debt reduced", money(event.creditReductionMinor))
+                    event.exchange?.let { exchange ->
+                        LabelValueRow("Value used for replacement goods", money(exchange.amountMinor))
+                        TextButton({ selected = null; onReceipt(exchange.linkedReceiptId) }) { Text("Open linked exchange receipt") }
+                    }
+                }
             }
         }, confirmButton = { TextButton({ selected = null }) { Text("Close") } })
     }
     returning?.let { sale -> AndroidCashReturn(repo, tenantId, sale, { returning = null }) {
-        returning = null; revision++; notice = "Return saved with original receipt and refund history"
+        returning = null; revision++; notice = "Return saved with original receipt and refund history"; onChanged()
     } }
+    exchanging?.let { sale -> AndroidCashExchange(repo, tenantId, sale, { exchanging = null }) { exchanging = null; revision++; notice = "Exchange saved with linked receipt history"; onChanged() } }
+    creditReturning?.let { sale -> AndroidCreditReturn(repo, tenantId, sale, { creditReturning = null }) { creditReturning = null; revision++; notice = "Credit return saved with separate debt and cash history"; onChanged() } }
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
         item { SectionHeader("Sales", "Saved receipts on this device.") }
         notice?.let { item { InlineNotice(it, tone = NoticeTone.Success) } }
         item { PosTextField(search, { search = it }, "Find a sale", hint = "Receipt ID, item, note or reference") }
+        item { PosTextField(from, { from = it }, "From (YYYY-MM-DD, WAT)", hint = "Leave both dates blank for all sales") }
+        item { PosTextField(through, { through = it }, "Through (YYYY-MM-DD, WAT)") }
+        if (from.isNotBlank() || through.isNotBlank()) item { TextButton({ from = ""; through = "" }) { Text("All sale dates") } }
+        period.exceptionOrNull()?.let { problem -> item { InlineNotice("Check sale dates", problem.message.orEmpty(), NoticeTone.Warning) } }
         item { OperationsLoadState(loaded, "sales", { revision++ }) }
-        val sales = loaded?.getOrNull().orEmpty().filter { sale -> search.isBlank() || sale.id.contains(search, true) || sale.note?.contains(search, true) == true || sale.lines.any { it.product.name.contains(search, true) } || sale.externalPayments.any { it.reference.contains(search, true) } }
-        if (loaded?.isSuccess == true && sales.isEmpty()) item { EmptyState("No matching sales", "Complete a sale or change your search.") }
+        val sales = (if (period.isFailure) emptyList() else loaded?.getOrNull().orEmpty().filter { period.getOrThrow()?.contains(it.createdAt) != false }).filter { sale -> search.isBlank() || sale.id.contains(search, true) || sale.note?.contains(search, true) == true || sale.lines.any { it.product.name.contains(search, true) } || sale.externalPayments.any { it.reference.contains(search, true) } }
+        if (loaded?.isSuccess == true && period.isSuccess && sales.isEmpty()) item { EmptyState("No matching sales", "Complete a sale or change your search.") }
         items(sales, key = { it.id }) { sale ->
             Surface(onClick = { selected = sale }, shape = MaterialTheme.shapes.medium, tonalElevation = 1.dp) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
