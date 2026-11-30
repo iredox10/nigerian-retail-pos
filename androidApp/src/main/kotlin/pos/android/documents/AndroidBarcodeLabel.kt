@@ -142,7 +142,8 @@ internal fun printAndroidBarcodeLabels(context: Context, repo: PosRepository, te
                 val settings = requireNotNull(selected) { "Review print paper settings first." }
                 val paper = requireNotNull(settings.mediaSize); val margins = requireNotNull(settings.minMargins)
                 val bitmap = renderAndroidBarcodeLabel(context, label)
-                try { PdfDocument().use { pdf ->
+                val pdf = PdfDocument()
+                try {
                     for (index in 0 until copies) if (pages.any { index in it.start..it.end }) {
                         if (cancellationSignal.isCanceled) { callback.onWriteCancelled(); return }
                         val page = pdf.startPage(PdfDocument.PageInfo.Builder(kotlin.math.ceil(paper.widthMils * 72.0 / 1000).toInt(), kotlin.math.ceil(paper.heightMils * 72.0 / 1000).toInt(), index + 1).create())
@@ -152,7 +153,7 @@ internal fun printAndroidBarcodeLabels(context: Context, repo: PosRepository, te
                     }
                     repo.authorizeAndroidBarcodeLabel(tenantId, label)
                     FileOutputStream(destination.fileDescriptor).use { pdf.writeTo(it) }
-                } } finally { bitmap.recycle() }
+                } finally { try { pdf.close() } finally { bitmap.recycle() } }
                 if (cancellationSignal.isCanceled) callback.onWriteCancelled() else callback.onWriteFinished(pages)
             } catch (failure: Exception) { callback.onWriteFailed(failure.message ?: "Labels were not written. Review the destination and saved item.") }
         }
