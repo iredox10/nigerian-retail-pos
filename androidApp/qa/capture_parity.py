@@ -190,7 +190,8 @@ def photo_reason(reason):
         if fields[0].attrib.get('enabled')=='true' and bounds[1]>=300 and bounds[3]<=1000 and bounds[3]>bounds[1]:
             break
         own_foreground()
-        start,end=('650','900') if bounds[1]<300 else ('900','650')
+        has_rect=bounds[2]>bounds[0] and bounds[3]>bounds[1]
+        start,end=('650','900') if has_rect and bounds[1]<300 else ('900','650')
         call('shell','input','swipe','360',start,'360',end,'600')
         time.sleep(.5)
     else: raise AssertionError('Image reason field was not fully visible above dialog actions')

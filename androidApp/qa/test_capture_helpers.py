@@ -54,13 +54,13 @@ class ToolSearchTest(unittest.TestCase):
 if __name__ == '__main__': unittest.main()
 
 class PhotoReasonFocusTest(unittest.TestCase):
-    def make_scope(self, movable=True, accepts_text=True):
+    def make_scope(self, movable=True, accepts_text=True, clipped=False):
         state={'visible': False, 'focused': False, 'text': ''}
         def nodes():
-            bounds='[120,500][598,600]' if state['visible'] else '[120,1100][598,1200]'
+            bounds='[120,500][598,600]' if state['visible'] else ('[0,0][0,0]' if clipped else '[120,1100][598,1200]')
             return [types.SimpleNamespace(attrib={'class':'android.widget.EditText','bounds':bounds,'enabled':'true','focused':str(state['focused']).lower(),'text':state['text']})]
         def call(*args):
-            if args[:3]==('shell','input','swipe') and movable: state['visible']=True
+            if args[:3]==('shell','input','swipe') and movable and args[4]=='900': state['visible']=True
             if args[:3]==('shell','input','text') and accepts_text: state['text']=args[3]
         def tap(node): state['focused']=True
         scope={'find_text':Mock(),'nodes':nodes,'call':Mock(side_effect=call),'tap':Mock(side_effect=tap),'own_foreground':Mock(),'hide_keyboard':Mock(),'re':re,'time':types.SimpleNamespace(sleep=lambda _:None)}
@@ -73,6 +73,12 @@ class PhotoReasonFocusTest(unittest.TestCase):
         scope['photo_reason']('QA-photo-change')
         scope['tap'].assert_called_once();scope['hide_keyboard'].assert_called_once()
         self.assertTrue(any(c.args[:3]==('shell','input','swipe') for c in scope['call'].call_args_list))
+
+    def test_clipped_field_scrolls_down_from_its_visible_label(self):
+        scope=self.make_scope(clipped=True)
+        scope['photo_reason']('QA-photo-change')
+        scope['tap'].assert_called_once()
+        self.assertEqual('900',scope['call'].call_args_list[0].args[4])
 
     def test_invisible_field_stops_before_typing(self):
         scope=self.make_scope(movable=False)
