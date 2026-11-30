@@ -30,7 +30,8 @@ internal fun AndroidReviewedCsvSave(repo:PosRepository,tenantId:String,permissio
             try {
                 withContext(Dispatchers.IO) {
                     repo.featureRead(tenantId,permission) {authorize()}
-                    requireNotNull(resolver.openOutputStream(uri,"wt")) {"Destination cannot be written."}.use {output ->output.write(requireNotNull(snapshot) {"Generate the preview again."}.toByteArray(Charsets.UTF_8));output.flush()}
+                    val bytes = requireNotNull(snapshot) {"Generate the preview again."}.toByteArray(Charsets.UTF_8)
+                    requireNotNull(resolver.openOutputStream(uri,"wt")) {"Destination cannot be written."}.use {output ->output.write(bytes);output.flush()}
                 };notice="Reviewed CSV saved to the selected document."
             } catch(e:CancellationException) {throw e}
             catch(e:Exception) {error=e.message ?: "CSV was not saved. The selected document may be incomplete."}

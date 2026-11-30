@@ -49,7 +49,9 @@ fun AndroidPurchaseOrdersScreen(repo:PosRepository,tenantId:String,onChanged:()-
         var historyRevision by remember {mutableIntStateOf(0)}
         val events=operationsLoad(repo,tenantId,order.id to historyRevision) {repo.purchaseOrderEvents(tenantId,order.id) to repo.purchaseOrderDeliveries(tenantId,order.id)}
         OperationsDialog("Purchase order history",{history=null},"Close",action={history=null}) {
-            Text(order.supplierName);OperationsLoadState(events,"purchase order history",{historyRevision++})
+            Text(order.supplierName)
+            AndroidPurchaseOrderCsvExport(repo, tenantId, order.id)
+            OperationsLoadState(events,"purchase order history",{historyRevision++})
             events?.getOrNull()?.let {(changes,deliveries) ->
                 changes.forEach {Text("${it.createdAt.take(19)} UTC · ${it.kind} · Revision ${it.version}");Text(it.reason)}
                 deliveries.forEach {delivery ->HorizontalDivider();Text("Delivery ${delivery.createdAt.take(19)} UTC");delivery.lines.forEach {line ->Text("Receipt ${line.receiptId} · ${money(line.paidCashMinor)} cash paid")}}

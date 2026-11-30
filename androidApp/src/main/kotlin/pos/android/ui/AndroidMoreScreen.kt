@@ -36,6 +36,7 @@ fun AndroidMoreScreen(repo: PosRepository, tenantId: String, access: StaffAccess
         AndroidTool("Import product photos", "Review main photos matched by SKU or barcode", StaffPermission.MANAGE_STOCK),
         AndroidTool("CSV exports", "Review and save local records as a spreadsheet file", StaffPermission.VIEW_REPORTS),
         AndroidTool("Reports", "Recorded sales, customer debt and actual drawer cash", StaffPermission.VIEW_REPORTS),
+        AndroidTool("Barcode & price labels", "Review saved codes and current prices before label output", StaffPermission.MANAGE_STOCK),
         AndroidTool("Stock counts", "Save and review multi-item physical counts", StaffPermission.MANAGE_STOCK),
         AndroidTool("Supplier credit notes", "Record and reconcile supplier-issued credit", StaffPermission.MANAGE_SUPPLIERS),
         AndroidTool("Purchase orders", "Draft orders, approve terms and record actual deliveries", StaffPermission.MANAGE_SUPPLIERS),
@@ -78,6 +79,7 @@ fun AndroidMoreScreen(repo: PosRepository, tenantId: String, access: StaffAccess
                 "Import product photos" -> AndroidBulkProductPhotosScreen(repo,tenantId,onChanged)
                 "CSV exports" -> AndroidCsvExportScreen(repo,tenantId)
                 "Reports" -> AndroidLocalReports(repo, tenantId)
+                "Barcode & price labels" -> AndroidBarcodeLabelsScreen(repo, tenantId)
                 "Stock counts" -> AndroidStockCountsScreen(repo,tenantId,onChanged)
                 "Supplier credit notes" -> AndroidSupplierCreditsScreen(repo,tenantId,onChanged)
                 "Purchase orders" -> AndroidPurchaseOrdersScreen(repo,tenantId,onChanged)

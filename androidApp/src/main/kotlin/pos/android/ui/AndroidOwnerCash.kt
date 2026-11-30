@@ -27,6 +27,7 @@ internal fun AndroidOwnerCashScreen(repo: PosRepository, tenantId: String, onCha
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
         item { SectionHeader("Owner money in or out", "Record actual owner cash separately from sales, expenses and profit.") }
         item { PosButton("Record owner cash movement", { adding = true }, Modifier.fillMaxWidth()) }
+        item { OperationsCard { AndroidOwnerCashCsvExport(repo, tenantId) } }
         notice?.let { item { InlineNotice(it, tone = NoticeTone.Success) } }
         item { OperationsLoadState(loaded, "owner cash history", { revision++ }) }
         loaded?.getOrNull()?.let { rows ->

@@ -215,7 +215,21 @@
     "manageStaff": "Manage staff account",
     "securityHistory": "Security history",
     "reviewReportPdf": "Review report PDF",
-    "saveReportPdf": "Choose document and save PDF"
+    "saveReportPdf": "Choose document and save PDF",
+    "barcodePriceLabels": "Barcode & price labels",
+    "priceLists": "Price lists",
+    "minimumPrices": "Minimum prices",
+    "promotions": "Promotions",
+    "repacking": "Repacking",
+    "bundles": "Bundles",
+    "variantMatrices": "Variant matrices",
+    "ownerCash": "Owner money in or out",
+    "expenseEvidence": "Expense receipts and evidence",
+    "stockValueCosts": "Stock value & costs",
+    "customerAgeing": "Customer debt ageing",
+    "activityHistory": "Activity history",
+    "localChecks": "Local app checks",
+    "practiceShop": "Open practice shop"
   },
   "cloudConnection": {
     "title": "Connected devices",
