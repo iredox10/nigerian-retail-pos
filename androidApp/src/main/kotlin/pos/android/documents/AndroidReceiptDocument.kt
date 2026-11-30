@@ -91,7 +91,7 @@ private fun renderAndroidReceiptPdf(context:Context,source:AndroidReceiptSource,
         val amountSize=paint.textSize
         val separate=width<300 || paint.measureText(label)+paint.measureText(value)+20>usable
         ensure(if(separate)4 else 2)
-        if(modern){val fill=Paint(Paint.ANTI_ALIAS_FLAG).apply {color=accent;alpha=16};page!!.canvas.drawRoundRect(margin-4,y-amountSize-4,width-margin+4,y+amountSize*(if(separate)2.5f else 1f),6f,6f,fill)}
+        if(modern){val fill=Paint(Paint.ANTI_ALIAS_FLAG).apply {color=accent;alpha=16};page!!.canvas.drawRoundRect(margin,y-amountSize-4,width-margin,y+amountSize*(if(separate)2.5f else 1f),6f,6f,fill)}
         paint.color=if(strong)accent else if(width<300)Color.BLACK else Color.rgb(24,34,48)
         if(separate){wrapped(label,strong,bodySize,paint.color);paint.textSize=amountSize;paint.typeface=androidDocumentFont(context,strong);paint.color=if(strong)accent else if(width<300)Color.BLACK else Color.rgb(24,34,48)}
         else page!!.canvas.drawText(label,margin,y,paint)
