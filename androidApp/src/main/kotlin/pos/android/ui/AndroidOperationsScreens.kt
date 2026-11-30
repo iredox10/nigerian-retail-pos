@@ -461,7 +461,7 @@ private fun AndroidMoneyAction(repo: PosRepository, tenantId: String, kind: Stri
             if (kind == "close") closingReview = withContext(Dispatchers.IO) {
                 repo.featureRead(tenantId, StaffPermission.MANAGE_MONEY) {
                     val active = requireNotNull(activeCashShift(tenantId)) { "This drawer is no longer open. Reopen Money." }
-                    require(active.id == shift?.id) { "The active drawer changed. Reopen the count." }
+                    require(active.id == originalShiftId) { "The active drawer changed. Reopen the count." }
                     active.id to expectedCash(tenantId, active.id)
                 }
             }
