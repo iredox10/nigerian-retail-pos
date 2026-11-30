@@ -19,7 +19,8 @@ def call(*args):
 def own_foreground():
     state=call('shell','dumpsys','activity','activities')
     resumed=[line for line in state.splitlines() if 'ResumedActivity' in line]
-    assert any(package+'/pos.android.MainActivity' in line for line in resumed), 'QA app is not foreground; no screenshot or input allowed'
+    activities=('pos.android.MainActivity','pos.android.qa.PhotoPreviewActivity')
+    assert any(package+'/'+activity in line for line in resumed for activity in activities), 'QA app is not foreground; no screenshot or input allowed'
 def nodes():
     own_foreground()
     call('shell','uiautomator','dump','/sdcard/retailpos-parity-ui.xml')
@@ -165,5 +166,52 @@ for action, title, filename in [
         screenshot('receipt-design-reopened','Double line')
 
     tap_text('Back to shop tools')
-(out/'review.json').write_text(json.dumps({'device':serial,'qaPackage':package,'sampleShopOnly':True,'offlineScreensCaptured':12,'receiptDesignPersistedAfterRestart':True,'receiptDesignPdfPreviewCaptured':True,'fullMerchantUsabilityResearch':False,'csvPickerImportJourneyVerified':False},indent=2)+'\n')
-print('Captured twelve real QA screens offline; merchant research and full picker journeys remain separate.')
+# The separate-process photo fixture uses generated images and an in-memory shop only.
+call('shell','am','start','--user','0','-W','-n',package+'/pos.android.qa.PhotoPreviewActivity')
+time.sleep(1)
+tap_text('Product photos')
+find_text('Additional photos',scroll=True)
+screenshot('product-photo-gallery','Additional photos')
+tap_text('Edit main photo',scroll=True)
+tap_text('Crop or rotate')
+tap_text('Rotate right')
+find_text('Left (%)',scroll=True)
+screenshot('product-photo-adjust-controls','Left (%)')
+tap_text('Use adjusted image')
+find_text('Why is this image changing?',scroll=True)
+screenshot('product-photo-adjusted-main','Why is this image changing?')
+
+def photo_reason(reason):
+    fields=[n for n in nodes() if n.attrib.get('class')=='android.widget.EditText']
+    assert len(fields)==1, 'Expected just the image-change reason field'
+    tap(fields[0]);call('shell','input','text',reason);hide_keyboard()
+
+photo_reason('QA-main-photo-rotation')
+tap_text('Save image')
+find_text('Image saved on this device. Earlier versions are kept.',scroll=True)
+tap_text('Edit photo 1',scroll=True)
+tap_text('Crop or rotate')
+tap_text('Rotate left')
+tap_text('Use adjusted image')
+photo_reason('QA-additional-photo-rotation')
+tap_text('Save image')
+find_text('Image saved on this device. Earlier versions are kept.',scroll=True)
+tap_text('Edit photo 2',scroll=True)
+tap_text('Remove saved image',scroll=True)
+photo_reason('QA-unused-photo-removal')
+tap_text('Save image removal')
+find_text('Image removed. Earlier images remain in history.',scroll=True)
+screenshot('product-photo-removal','Image removed. Earlier images remain in history.')
+find_text('1 of 6 views saved. These do not replace the main photo.',scroll=True)
+tap_text('View image history',scroll=True)
+find_text('Main photo · Revision 2',scroll=True)
+screenshot('product-photo-history','Main photo · Revision 2')
+tap_text('Close')
+tap_text('Close photo sample')
+time.sleep(1)
+tap_text('Stock')
+screenshot('shop-after-photo-sample','No matching items')
+assert any(n.attrib.get('text')=='CIParityShop' for n in nodes()), 'The normal sample shop was not retained'
+assert not any('QA sample product' in n.attrib.get('text','') for n in nodes()), 'Photo fixture leaked into the shop'
+(out/'review.json').write_text(json.dumps({'device':serial,'qaPackage':package,'sampleShopOnly':True,'offlineScreensCaptured':18,'receiptDesignPersistedAfterRestart':True,'receiptDesignPdfPreviewCaptured':True,'mainPhotoRotationSaved':True,'galleryPhotoEditedAndRemovedWithHistory':True,'photoFixtureKeptOutOfNormalShop':True,'fullMerchantUsabilityResearch':False,'csvPickerImportJourneyVerified':False,'photoPickerJourneyVerified':False},indent=2)+'\n')
+print('Captured eighteen actual QA screens with offline receipt and photo workflows; merchant research and full picker journeys remain separate.')
