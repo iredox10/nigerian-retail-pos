@@ -96,6 +96,17 @@ jobs:
           adb -s emulator-5580 shell am instrument --user 0 -w -e listener pos.android.qa.PersistentQaResults -e qaRunId "$QA_RUN_ID" -e cloudUrl https://nigerian-retail-pos-cloud-a03da41beea8.herokuapp.com ng.retailpos.android.acceptance.test/androidx.test.runner.AndroidJUnitRunner > native-results.log
           adb -s emulator-5580 shell run-as ng.retailpos.android.acceptance cat files/qa-results/last-run.json > native-results.json
           python3 -c 'import json,os; r=json.load(open("native-results.json")); assert r["runId"]==os.environ["QA_RUN_ID"] and r["status"]=="finished" and r["androidApi"]==int(os.environ["QA_ANDROID_API"]) and r["tests"]==52 and r["failures"]==r["ignored"]==r["assumptions"]==0, r; print("All 52 native cases passed")'
+      - name: Retain native results before the offline walkthrough
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: Android-native-evidence-api-${{ matrix.api }}-attempt-${{ github.run_attempt }}
+          path: |
+            native-results.json
+            native-results.log
+            emulator.log
+          retention-days: 7
+          if-no-files-found: warn
       - name: Inspect actual Android screens while offline
         if: ${{ always() && !cancelled() && matrix.api == 35 && steps.emulator.conclusion == 'success' }}
         run: python3 androidApp/qa/capture_parity.py emulator-5580 parity-screens
