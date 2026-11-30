@@ -29,6 +29,7 @@ fun AndroidMoreScreen(repo: PosRepository, tenantId: String, access: StaffAccess
     val tools = listOf(
         AndroidTool("Connected devices", "Use your shop on a phone or computer", StaffPermission.BACKUP),
         AndroidTool("CSV import", "Review new goods or update the existing catalogue", StaffPermission.MANAGE_STOCK),
+        AndroidTool("Import product photos", "Review main photos matched by SKU or barcode", StaffPermission.MANAGE_STOCK),
         AndroidTool("CSV exports", "Review and save local records as a spreadsheet file", StaffPermission.VIEW_REPORTS),
         AndroidTool("Reports", "Recorded sales, customer debt and actual drawer cash", StaffPermission.VIEW_REPORTS),
         AndroidTool("Stock counts", "Save and review multi-item physical counts", StaffPermission.MANAGE_STOCK),
@@ -60,6 +61,7 @@ fun AndroidMoreScreen(repo: PosRepository, tenantId: String, access: StaffAccess
                 "Orders" -> AndroidOrdersScreen(repo,tenantId,onChanged)
                 "Quotations" -> AndroidQuotationsScreen(repo,tenantId,onChanged,canManage=session.role.allows(StaffPermission.DISCOUNT))
                 "CSV import" -> AndroidCsvImportScreen(repo,tenantId,onChanged)
+                "Import product photos" -> AndroidBulkProductPhotosScreen(repo,tenantId,onChanged)
                 "CSV exports" -> AndroidCsvExportScreen(repo,tenantId)
                 "Reports" -> AndroidLocalReports(repo, tenantId)
                 "Stock counts" -> AndroidStockCountsScreen(repo,tenantId,onChanged)
