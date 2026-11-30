@@ -48,6 +48,10 @@ fun AndroidSellScreen(
     var stage by remember { mutableStateOf("items") }
     var editing by remember { mutableStateOf<CartLine?>(null) }
     var adding by remember { mutableStateOf<Product?>(null) }
+    var selectingPrices by remember {mutableStateOf(false)}
+    var selectingPromotion by remember {mutableStateOf<String?>(null)}
+    var editingBasket by remember {mutableStateOf(false)}
+    var pricingCustomer by remember {mutableStateOf(false)}
     var holding by remember { mutableStateOf(false) }
     var heldOpen by remember { mutableStateOf(false) }
     var removingHeld by remember { mutableStateOf<HeldSale?>(null) }
@@ -87,13 +91,12 @@ fun AndroidSellScreen(
         } catch (failure: Exception) { error = failure.message ?: "This sale could not be saved on this phone."; false }
     }
     fun changeLines(next: List<CartLine>): Boolean {
-        val encoded = next.joinToString(";") { "${it.key}:${it.quantity}" }
-        val discounts = next.filter { it.discountPerUnitMinor > 0 }.associate { it.key to UnitDiscount(it.unitPriceMinor, it.discountPerUnitMinor, requireNotNull(it.discountReason)) }
-        return persist(draft.copy(cart = encoded, discounts = discounts, basketDiscount = null, basketBasis = null))
+        return persist(sellDraftWithPricing(draft,next))
     }
     fun resetAfterClear() {
         draft = SaleDraft("", UUID.randomUUID().toString()); completed = null; stage = "items"
         reviewed = null; acknowledged = false; search = ""; error = null; notice = null; revision++
+        selectingPrices=false;selectingPromotion=null;editingBasket=false;pricingCustomer=false
         approvalId = null; approvalFingerprint = null; approvalRefresh++
     }
     fun addBarcode() {
@@ -174,6 +177,8 @@ fun AndroidSellScreen(
             error?.let { InlineNotice(if (completed == null) "Review this sale" else "Sale saved", it, NoticeTone.Danger) }
             notice?.let { InlineNotice(it, tone = NoticeTone.Info) }
             lineResult.exceptionOrNull()?.let { InlineNotice("Basket needs review", it.message.orEmpty(), NoticeTone.Warning) }
+            if(draft.basketDiscount!=null) TextButton({persist(draft.copy(basketDiscount=null,basketBasis=null))},enabled=!busy) {Text("Remove basket discount")}
+
             if (lineResult.isFailure && draft.cart.isNotEmpty()) NeutralButton("Discard this unfinished basket", {
                 try { storeResult.getOrThrow().clear(draft.operationId); resetAfterClear() }
                 catch (failure: Exception) { error = failure.message }
@@ -216,12 +221,25 @@ fun AndroidSellScreen(
                                 TextButton({ holding = true; holdName = "" }, enabled = enabled && lines.isNotEmpty()) { Text("Put sale aside") }
                             }
                         }
+                        if(lines.isNotEmpty()) item {
+                            TextButton({pricingCustomer=true},enabled=enabled) {Text(customers.getOrNull()?.find {it.id==draft.customerId}?.name ?: "Add customer")}
+                            if(allowDiscounts) {
+                                OutlinedButton({selectingPrices=true},Modifier.fillMaxWidth(),enabled=enabled) {Text("Review price-list prices")}
+                                OutlinedButton({editingBasket=true},Modifier.fillMaxWidth(),enabled=enabled) {Text(if(draft.basketDiscount==null) "Discount this whole sale" else "Review basket discount")}
+                            }
+                            if(draft.basketDiscount!=null)LabelValueRow("Basket discount",money(lines.sumOf {it.basketDiscountMinor}))
+                        }
                         if (lines.isEmpty()) item { EmptyState("No items yet", "Choose an item to start this sale.") }
                         items(lines, key = { it.key }) { line ->
                             Surface(shape = MaterialTheme.shapes.medium, tonalElevation = 1.dp) {
                                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Text(line.product.name, style = MaterialTheme.typography.titleMedium)
                                     LabelValueRow("${line.quantityLabel} ${line.sellingUnit} × ${money(line.netUnitPriceMinor)}", money(line.totalMinor))
+                                    if(line.discountPerUnitMinor>0) {
+                                        Text(displayPriceListReason(line.discountReason.orEmpty()),style=MaterialTheme.typography.bodySmall)
+                                        LabelValueRow("Discount per ${line.sellingUnit}",money(line.discountPerUnitMinor))
+                                    }
+                                    if(allowDiscounts) TextButton({selectingPromotion=line.key},enabled=enabled && draft.basketDiscount==null) {Text("Choose promotion")}
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         TextButton({ editing = line }, enabled = enabled) { Text("Quantity / price") }
                                         TextButton({ changeLines(lines.filterNot { it.key == line.key }) }, enabled = enabled) { Text("Remove") }
@@ -320,6 +338,25 @@ fun AndroidSellScreen(
                 if (changeLines(candidate)) editing = null
             })
     }
+    if(pricingCustomer) OperationsDialog("Customer for this sale",{pricingCustomer=false},"Close",action={pricingCustomer=false}) {
+        OperationsLoadState(customers,"customers",{revision++})
+        TextButton({if(persist(draft.copy(customerId=null)))pricingCustomer=false}) {Text("Walk-in customer")}
+        customers.getOrNull().orEmpty().forEach {customer ->TextButton({if(persist(draft.copy(customerId=customer.id)))pricingCustomer=false}) {Text(customer.name)}}
+    }
+    if(selectingPrices) key(lines,draft.customerId) {AndroidPriceListSelectionDialog(repo,tenantId,lines,draft.customerId,apply={quotes ->
+        if(changeLines(applySellPriceList(lines,quotes))) {selectingPrices=false;notice="Price list applied. Review quantities and total before payment."}
+    },dismiss={selectingPrices=false})}
+    lines.find {it.key==selectingPromotion}?.let {line ->key(line,draft.basketDiscount) {
+        AndroidPromotionSelectionDialog(repo,tenantId,line,draft.basketDiscount!=null,apply={quote ->
+            require(draft.basketDiscount==null) {"Remove the basket discount before applying a promotion."}
+            val next=lines.map {if(it.key==quote.lineKey) it.copy(discountPerUnitMinor=quote.discount.amountMinor,discountReason=quote.discount.reason,basketDiscountMinor=0) else it}
+            if(changeLines(next)) {selectingPromotion=null;notice="Promotion applied. Review the total before payment."}
+        },dismiss={selectingPromotion=null})
+    }}
+    if(editingBasket) key(lines) {AndroidBasketDiscountDialog(repo,tenantId,lines,draft.basketDiscount,apply={rule ->
+        val raw=lines.map {it.copy(basketDiscountMinor=0)}
+        if(persist(draft.copy(basketDiscount=rule,basketBasis=if(rule==null)null else basketDiscountBasis(raw))))editingBasket=false
+    },dismiss={editingBasket=false})}
     if (holding) AlertDialog(onDismissRequest = { holding = false }, title = { Text("Put sale aside") }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("The basket stays on this phone. Its stock is not reserved.")
