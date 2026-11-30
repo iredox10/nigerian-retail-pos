@@ -24,7 +24,7 @@ import java.util.zip.CRC32
 class AndroidBarcodeLabelParityTest {
     @Test fun nativeLabelPreservesStoredCodePackMeaningResolutionAndGuardsReviewedOutput() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val directory = File(context.cacheDir, "label-parity-${UUID.randomUUID()}").apply { mkdirs() }
+        val directory = File(context.cacheDir, "receipts/label-parity-${UUID.randomUUID()}").apply { mkdirs() }
         LocalSqlite.installPlatformAdapter(AndroidSqliteDriver::open); AndroidPrivateFiles.install()
         try { PosRepository(File(directory, "pos.db").path).use { repo ->
             val shop = repo.createTenant("Native labels").id
