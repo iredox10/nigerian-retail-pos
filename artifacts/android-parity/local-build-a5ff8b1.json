@@ -1,0 +1,50 @@
+{
+  "sourceCommit": "a5ff8b110ed0d7548facb9f07e84921bc38f51f7",
+  "recordedAtUtc": "2026-11-30T15:28:49.445075+00:00",
+  "localBuildLogTail": [
+    "",
+    "BUILD SUCCESSFUL in 45s",
+    "136 actionable tasks: 17 executed, 119 up-to-date"
+  ],
+  "compiledNativeMethods": 99,
+  "nativeExecutionForThisSource": "pending CI",
+  "checks": {
+    "androidJvm": {
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "desktopOutput": {
+      "tests": 159,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "pythonHelpers": {
+      "tests": 31,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "apks": [
+    {
+      "file": "androidApp/build/outputs/apk/debug/androidApp-debug.apk",
+      "bytes": 62461583,
+      "sha256": "baae9f5e601893cd095a3f6dd3fe5bbdb8ff6875d6e2f739aee013cdd9ba9dae"
+    },
+    {
+      "file": "androidApp/build/outputs/apk/acceptance/androidApp-acceptance.apk",
+      "bytes": 50195054,
+      "sha256": "68f0fd262e2acc6af8c0c7a7c6c4476d2c1682bf5e6e7c238e0c3b85d261c185"
+    },
+    {
+      "file": "androidApp/build/outputs/apk/androidTest/acceptance/androidApp-acceptance-androidTest.apk",
+      "bytes": 1446964,
+      "sha256": "6f95be17cfb73c9e43119c22eb8b58422c39e51cd054a13287ec718ff8910109"
+    }
+  ],
+  "regularManifestFixturesAbsent": true,
+  "practicePrivateProcessAndTask": true
+}
