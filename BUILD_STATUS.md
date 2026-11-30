@@ -2,6 +2,14 @@
 
 23 November 2026 · Orders, stock holds, promotions and purchasing
 
+## Android bulk-photo continuation — 30 November 2026
+
+Android now offers **More → Import product photos**, using real document URIs and the shared SKU/barcode matching rules. It bounds selection to 64 files, 8 MB each and 64 MB total, removes private staging files after review, preserves complete/leading-zero codes, shows matched/skipped rows and requires a reason plus final review. Saving rechecks authority, matches and image revisions in one atomic transaction; exact retries retain later independent changes. Main photos change separately from gallery, stock, cash and historical receipts.
+
+Local Android unit results: **16 tests, zero failures/errors/skips**; native test sources compile. Ten navigation/focus helper checks pass. Two new native document-provider cases cover frozen bytes, stale-batch rollback, retries, restore, permission and input limits. The new matrix source `49d95ae` expects **52 native cases per API** and **19 rendered screens**; execution is pending.
+
+The preceding [run 46399764931](https://github.com/iredox10/nigerian-retail-pos/actions/runs/46399764931), source `62215a9`, passed **50 native cases on each of API 30/32/35** (150 executions), including gallery/history integrity. [Actual API 35 native report](artifacts/cloud-acceptance/matrix-46399764931-api-35/native-results.json). Its screenshot walkthrough failed because the automation incorrectly required the reason field to end above pixel 1000. The [actual failure capture](artifacts/cloud-acceptance/matrix-46399764931-api-35/failure-screen.png) shows the usable field ending at the dialog viewport's actual bottom, 1070. The helper now uses actual scroll-view bounds and has a regression for this layout. This is not counted as a successful rendered walkthrough. Full photo-picker, physical-device and merchant/accessibility acceptance remain unperformed.
+
 ## Android photo manager implementation — 30 November 2026
 
 The Android product-photo action now opens a contextual main/additional-photo manager, with up to six gallery views, retained image history and historical-image viewing. Reviewed replacement/removal uses the existing tenant/permission/version/idempotency guards. Native crop/rotation previews run away from the UI thread; stale previews cannot enable Apply, and nothing is stored until the photo change is explicitly saved. Shop logos and receipt artwork use the same adjustment controls. Gallery edits remain separate from the main image, stock, cash and completed receipts.
