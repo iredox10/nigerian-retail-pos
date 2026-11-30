@@ -1,0 +1,35 @@
+--------- beginning of crash
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: FATAL EXCEPTION: main
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: Process: ng.retailpos.android.acceptance:workflowqa, PID: 11890
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{ng.retailpos.android.acceptance/pos.android.qa.WorkflowPreviewActivity}: java.lang.IllegalArgumentException: Stock changed after the receiving preview. Refresh and review this delivery.
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:4048)
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:4235)
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:112)
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeNonLifecycleItem(TransactionExecutor.java:174)
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeTransactionItems(TransactionExecutor.java:109)
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:81)
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2636)
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:232)
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:317)
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8705)
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886)
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: Caused by: java.lang.IllegalArgumentException: Stock changed after the receiving preview. Refresh and review this delivery.
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	at pos.data.PurchaseOrderRepositoryKt.receivePurchaseOrder$lambda$0(PurchaseOrderRepository.kt:112)
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	at pos.data.PurchaseOrderRepositoryKt.$r8$lambda$_FPOlOsVXYugy4jkS88kExKAldY(Unknown Source:0)
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	at pos.data.PurchaseOrderRepositoryKt$$ExternalSyntheticLambda15.invoke(D8$$SyntheticClass:0)
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	at pos.data.PosRepository.featureWrite$lambda$0(PosRepository.kt:42)
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	at pos.data.PosRepository.$r8$lambda$zmQjCRzKiTEr25b6YA6eBp1foXI(Unknown Source:0)
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	at pos.data.PosRepository$$ExternalSyntheticLambda61.invoke(D8$$SyntheticClass:0)
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	at pos.data.PosRepository.transaction(PosRepository.kt:1503)
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	at pos.data.PosRepository.featureWrite$androidApp_acceptance(PosRepository.kt:39)
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	at pos.data.PurchaseOrderRepositoryKt.receivePurchaseOrder(PurchaseOrderRepository.kt:92)
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	at pos.android.qa.WorkflowPreviewActivity.seed(WorkflowPreviewActivity.kt:97)
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	at pos.android.qa.WorkflowPreviewActivity.onCreate(WorkflowPreviewActivity.kt:43)
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:9002)
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:8980)
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:4030)
+11-30 15:52:11.553 11890 11890 E AndroidRuntime: 	... 13 more
