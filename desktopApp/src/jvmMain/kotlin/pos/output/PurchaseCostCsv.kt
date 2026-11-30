@@ -9,7 +9,7 @@ object PurchaseCostCsv {
         fun text(value: String) = CsvCell.Text(value)
         fun number(value: String) = CsvCell.Number(value)
         fun naira(minor: Long) = number(BigDecimal.valueOf(minor, 2).toPlainString())
-        return CsvService.encode(listOf(
+        return CsvData.encode(listOf(
             "Receipt ID", "Recorded at UTC", "Product ID", "Item on receipt", "Supplier on receipt",
             "Supplier account ID", "Supplier account name", "Buying unit", "Quantity received",
             "Price per buying unit NGN", "Purchase total NGN", "Stock unit", "Stock units per buying unit",

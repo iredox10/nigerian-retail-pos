@@ -27,7 +27,7 @@ object InventoryCostingCsv {
             }
             listOf(summary, cogs, netCogs, returnLoss) + ledger
         }
-        return CsvService.encode(listOf("record_type", "through_wat", "method", "product_id", "product", "stock_unit",
+        return CsvData.encode(listOf("record_type", "through_wat", "method", "product_id", "product", "stock_unit",
             "quantity", "purchase_basis_cost_ngn", "source_kind", "source_id", "recorded_at", "coverage_or_detail"), rows)
     }
 }

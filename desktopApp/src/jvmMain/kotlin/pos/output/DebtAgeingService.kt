@@ -91,7 +91,7 @@ object DebtAgeingService {
         require(rows.all { it.customer.tenantId == tenantId }) { "Credit export includes another shop." }
         require(rows.map { it.customer.id }.distinct().size == rows.size) { "Credit export has duplicate customers." }
         fun amount(value: Long) = CsvCell.Number(java.math.BigDecimal.valueOf(value, 2).toPlainString())
-        return CsvService.encode(
+        return CsvData.encode(
             listOf("Customer ID", "Customer", "Due-date classification WAT", "Balance basis", debtColumn, "Unassigned repayments NGN", "Exact ageing available") + DebtAgeBand.entries.map { it.label + " NGN" },
             rows.map { row ->
                 // Prevent a caller from relabeling a review with another classification date.

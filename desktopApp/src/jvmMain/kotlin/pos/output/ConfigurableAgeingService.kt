@@ -45,7 +45,7 @@ object ConfigurableAgeingService {
         require(rows.all {it.customer.tenantId==tenantId} && rows.map {it.customer.id}.distinct().size==rows.size) { "Foreign or duplicate customer in ageing export." }
         fun amount(value:Long)=CsvCell.Number(BigDecimal.valueOf(value,2).toPlainString())
         val basis=if(historical) "Recorded history through $asOf WAT; customer profile details are current" else "Current saved balances; not a historical balance"
-        return CsvService.encode(listOf("Customer ID","Customer","Classification date WAT","Balance basis",if(historical) "Debt at selected date NGN" else "Current debt NGN","Unassigned repayments NGN","Exact ageing available")+schedule.labels.map {"$it NGN"},rows.map {row ->
+        return CsvData.encode(listOf("Customer ID","Customer","Classification date WAT","Balance basis",if(historical) "Debt at selected date NGN" else "Current debt NGN","Unassigned repayments NGN","Exact ageing available")+schedule.labels.map {"$it NGN"},rows.map {row ->
             val values=amounts(row,asOf,schedule)
             listOf(CsvCell.Text(row.customer.id),CsvCell.Text(row.customer.name),CsvCell.Text(asOf.toString()),CsvCell.Text(basis),amount(row.currentDebtMinor),amount(row.unallocatedRepaymentsMinor),CsvCell.Text((values!=null).toString()))+
                 schedule.labels.indices.map {index -> values?.get(index)?.let(::amount) ?: CsvCell.Text("")}
