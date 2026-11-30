@@ -94,7 +94,8 @@ class WorkflowPreviewActivity : ComponentActivity() {
         repo.receiveStockForSupplier(tenant, soap.id, 10, 70000, 0, supplier.id, "qa-unpaid-receipt")
         val purchase = repo.createPurchaseOrder(tenant, supplier.id, listOf(PurchaseOrderLineInput("qa-order-line", soap.id, 6, 70000)), "Generated QA purchase order", "qa-purchase-order")
         val approved = repo.approvePurchaseOrder(tenant, purchase.id, purchase.version, "qa-purchase-approval")
-        repo.receivePurchaseOrder(tenant, approved.id, listOf(PurchaseDeliveryInput("qa-order-line", 3, 0, 0)), approved.version, "qa-purchase-delivery")
+        val receivingStock = repo.products(tenant).single { it.id == soap.id }.exactStockScaled
+        repo.receivePurchaseOrder(tenant, approved.id, listOf(PurchaseDeliveryInput("qa-order-line", 3, 0, receivingStock)), approved.version, "qa-purchase-delivery")
         repo.saveBundle(tenant, "qa-bundle", "QA soap pair", true, 190000,
             listOf(BundleComponentInput(soap.id, null, 2)), 0, "Generated QA bundle sample", "qa-bundle-definition")
         repo.saveRepackingRecipe(tenant, "qa-recipe", RepackingRecipeDetails("QA open rice bag", bag.id, bag.name, bag.unit, 0, 1,

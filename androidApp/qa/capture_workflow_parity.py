@@ -195,7 +195,7 @@ class WorkflowCapture:
         # Only this acceptance package is stopped; ordinary app packages are never targeted.
         self.call('shell', 'am', 'force-stop', PACKAGE)
         self.call('shell', 'am', 'start', '--user', '0', '-W', '-n', PACKAGE + '/' + ACTIVITY, '--es', 'section', section)
-        time.sleep(.6)
+        self.wait_for_own_surface()
         self.find(text='QA workflows · Not a real shop')
         self.capture(section, title)
 
