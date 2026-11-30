@@ -182,9 +182,23 @@ find_text('Why is this image changing?',scroll=True)
 screenshot('product-photo-adjusted-main','Why is this image changing?')
 
 def photo_reason(reason):
-    fields=[n for n in nodes() if n.attrib.get('class')=='android.widget.EditText']
-    assert len(fields)==1, 'Expected just the image-change reason field'
-    tap(fields[0]);call('shell','input','text',reason);hide_keyboard()
+    find_text('Why is this image changing?', scroll=True)
+    for attempt in range(8):
+        fields=[n for n in nodes() if n.attrib.get('class')=='android.widget.EditText']
+        assert len(fields)==1, 'Expected just the image-change reason field'
+        bounds=list(map(int,re.findall(r'\d+',fields[0].attrib['bounds'])))
+        if fields[0].attrib.get('enabled')=='true' and bounds[1]>=300 and bounds[3]<=1000 and bounds[3]>bounds[1]:
+            break
+        own_foreground()
+        start,end=('650','900') if bounds[1]<300 else ('900','650')
+        call('shell','input','swipe','360',start,'360',end,'600')
+        time.sleep(.5)
+    else: raise AssertionError('Image reason field was not fully visible above dialog actions')
+    tap(fields[0])
+    assert any(n.attrib.get('class')=='android.widget.EditText' and n.attrib.get('focused')=='true' for n in nodes()), 'Image reason field did not receive focus'
+    call('shell','input','text',reason)
+    assert any(n.attrib.get('class')=='android.widget.EditText' and n.attrib.get('text')==reason for n in nodes()), 'Image reason text was not entered'
+    hide_keyboard()
 
 photo_reason('QA-main-photo-rotation')
 tap_text('Save image')

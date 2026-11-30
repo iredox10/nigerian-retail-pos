@@ -54,8 +54,8 @@ internal fun AndroidPhotoAdjustDialog(source: ImageUpload, dismiss: () -> Unit, 
             AndroidPhotoPreview(ready ?: source, "Crop and rotation preview")
             if (preview == null) LinearProgressIndicator(Modifier.fillMaxWidth())
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton({ turns = (turns + 3) % 4; resetCrop() }, Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Rotate left") }
-                OutlinedButton({ turns = (turns + 1) % 4; resetCrop() }, Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Rotate right") }
+                OutlinedButton({ turns = (turns + 3) % 4; resetCrop() }, Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp)) { Text("Rotate left") }
+                OutlinedButton({ turns = (turns + 1) % 4; resetCrop() }, Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp)) { Text("Rotate right") }
             }
             Text("Enter how much to remove from each edge. Rotating resets these crop amounts.", style = MaterialTheme.typography.bodySmall)
             @Composable fun edge(value: String, change: (String) -> Unit, label: String, modifier: Modifier) {

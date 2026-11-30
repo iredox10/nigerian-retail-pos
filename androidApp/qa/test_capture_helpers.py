@@ -52,3 +52,35 @@ class ToolSearchTest(unittest.TestCase):
         tap.assert_not_called(); scope['call'].assert_not_called()
 
 if __name__ == '__main__': unittest.main()
+
+class PhotoReasonFocusTest(unittest.TestCase):
+    def make_scope(self, movable=True, accepts_text=True):
+        state={'visible': False, 'focused': False, 'text': ''}
+        def nodes():
+            bounds='[120,500][598,600]' if state['visible'] else '[120,1100][598,1200]'
+            return [types.SimpleNamespace(attrib={'class':'android.widget.EditText','bounds':bounds,'enabled':'true','focused':str(state['focused']).lower(),'text':state['text']})]
+        def call(*args):
+            if args[:3]==('shell','input','swipe') and movable: state['visible']=True
+            if args[:3]==('shell','input','text') and accepts_text: state['text']=args[3]
+        def tap(node): state['focused']=True
+        scope={'find_text':Mock(),'nodes':nodes,'call':Mock(side_effect=call),'tap':Mock(side_effect=tap),'own_foreground':Mock(),'hide_keyboard':Mock(),'re':re,'time':types.SimpleNamespace(sleep=lambda _:None)}
+        function=next(n for n in ast.parse(SOURCE.read_text()).body if isinstance(n,ast.FunctionDef) and n.name=='photo_reason')
+        exec(compile(ast.Module(body=[function],type_ignores=[]),str(SOURCE),'exec'),scope)
+        return scope
+
+    def test_scrolls_then_confirms_focus_and_entered_text(self):
+        scope=self.make_scope()
+        scope['photo_reason']('QA-photo-change')
+        scope['tap'].assert_called_once();scope['hide_keyboard'].assert_called_once()
+        self.assertTrue(any(c.args[:3]==('shell','input','swipe') for c in scope['call'].call_args_list))
+
+    def test_invisible_field_stops_before_typing(self):
+        scope=self.make_scope(movable=False)
+        with self.assertRaises(AssertionError):scope['photo_reason']('QA-photo-change')
+        scope['tap'].assert_not_called();scope['hide_keyboard'].assert_not_called()
+        self.assertFalse(any(c.args[:3]==('shell','input','text') for c in scope['call'].call_args_list))
+
+    def test_unaccepted_text_stops_before_save_navigation(self):
+        scope=self.make_scope(accepts_text=False)
+        with self.assertRaises(AssertionError):scope['photo_reason']('QA-photo-change')
+        scope['hide_keyboard'].assert_not_called()
