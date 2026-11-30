@@ -16,7 +16,6 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import pos.data.ImageCrop
 import pos.data.ImageUpload
 import pos.ui.components.*
 
@@ -38,15 +37,14 @@ internal fun AndroidPhotoAdjustDialog(source: ImageUpload, dismiss: () -> Unit, 
     var right by remember(source) { mutableStateOf("0") }
     var bottom by remember(source) { mutableStateOf("0") }
     fun resetCrop() { left = "0"; top = "0"; right = "0"; bottom = "0" }
-    val stamp = listOf(source, turns, left, top, right, bottom)
+    val requestedTurns = turns
+    val requestedEdges = listOf(left, top, right, bottom)
+    val stamp = listOf(source, requestedTurns) + requestedEdges
     val preview by produceState<Result<AdjustedPhoto>?>(null, stamp) {
         value = null; delay(120)
         value = withContext(Dispatchers.Default) {
             runCatching {
-                fun percent(text: String) = requireNotNull(text.ifBlank { "0" }.toIntOrNull()) { "Enter whole percentages from 0 to 99." }
-                val edges = listOf(percent(left), percent(top), percent(right), percent(bottom))
-                require(edges.all { it in 0..99 } && edges[0] + edges[2] < 100 && edges[1] + edges[3] < 100) { "Leave at least 1% of the photo in each direction." }
-                AdjustedPhoto(stamp, source.adjust(turns, ImageCrop(edges[0], edges[1], edges[2], edges[3])))
+                AdjustedPhoto(stamp, source.adjust(requestedTurns, parseAndroidPhotoCrop(requestedEdges)))
             }
         }
     }
@@ -76,6 +74,10 @@ internal fun AndroidPhotoAdjustDialog(source: ImageUpload, dismiss: () -> Unit, 
             Text("Use the adjusted image to return to the photo review. Nothing is saved until you confirm that change.", style = MaterialTheme.typography.bodySmall)
         }
     }, confirmButton = {
-        Button({ ready?.let(adjusted) }, enabled = ready != null && ready.assetId != source.assetId, modifier = Modifier.heightIn(min = 48.dp)) { Text("Use adjusted image") }
+        Button({
+            val currentStamp = listOf(source, turns, left, top, right, bottom)
+            val current = preview?.getOrNull()?.takeIf { it.stamp == currentStamp }?.upload
+            current?.takeIf { it.assetId != source.assetId }?.let(adjusted)
+        }, enabled = ready != null && ready.assetId != source.assetId, modifier = Modifier.heightIn(min = 48.dp)) { Text("Use adjusted image") }
     }, dismissButton = { TextButton(dismiss) { Text("Cancel") } })
 }
