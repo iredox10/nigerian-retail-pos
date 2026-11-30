@@ -3,5 +3,6 @@
   <uses-permission android:name="android.permission.WAKE_LOCK"/>
   <application>
     <activity android:name="pos.android.qa.PhotoPreviewActivity" android:exported="true" android:process=":photoqa"/>
+    <activity android:name="pos.android.qa.WorkflowPreviewActivity" android:exported="true" android:process=":workflowqa"/>
   </application>
 </manifest>

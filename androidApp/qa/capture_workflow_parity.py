@@ -346,6 +346,10 @@ class WorkflowCapture:
             failure_surface = surface
         except Exception:
             pass
+        try:
+            (self.out / 'failure-runtime.log').write_text(self.call('shell', 'logcat', '-d', '-s', 'AndroidRuntime:E'))
+        except Exception:
+            pass
         (self.out / 'failure-progress.json').write_text(json.dumps({'section': self.section, 'failureSurface': failure_surface, 'captures': self.captures, 'writes': self.writes}, indent=2) + '\n')
 
 

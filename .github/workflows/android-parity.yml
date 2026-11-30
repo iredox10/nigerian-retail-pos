@@ -31,7 +31,7 @@ jobs:
       matrix:
         api: [30, 32, 35]
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -48,7 +48,7 @@ jobs:
           :desktopApp:jvmTest --tests 'pos.output.*' --tests 'pos.data.*' --tests 'pos.security.MinimumPriceApprovalSecurityTest' --tests 'pos.security.CashHandoverSecurityTest' --tests 'pos.security.StaffAuditTest'
           :androidApp:testAcceptanceUnitTest
           :androidApp:assembleAcceptance :androidApp:assembleAcceptanceAndroidTest :androidApp:processDebugMainManifest
-      - name: Keep the photo sample out of the regular app
+      - name: Keep generated samples out of the regular app
         run: |
           python3 - <<'PYMANIFEST'
           import pathlib, xml.etree.ElementTree as ET
@@ -56,10 +56,11 @@ jobs:
           normal=[p for p in manifests if 'debug' in p.parts and any('processDebugMainManifest' in part for part in p.parts)]
           assert normal, 'Normal-app merged manifest was not produced'
           key='{http://schemas.android.com/apk/res/android}name'
-          assert all(not any(n.attrib.get(key)=='pos.android.qa.PhotoPreviewActivity' for n in ET.parse(p).iter('activity')) for p in normal)
+          samples={'pos.android.qa.PhotoPreviewActivity','pos.android.qa.WorkflowPreviewActivity'}
+          assert all(not any(n.attrib.get(key) in samples for n in ET.parse(p).iter('activity')) for p in normal)
           qa=[p for p in manifests if 'acceptance' in p.parts]
-          assert any(any(n.attrib.get(key)=='pos.android.qa.PhotoPreviewActivity' for n in ET.parse(p).iter('activity')) for p in qa)
-          print('Photo sample is declared only in the separate QA application')
+          assert all(any(any(n.attrib.get(key)==activity for n in ET.parse(p).iter('activity')) for p in qa) for activity in samples)
+          print('Generated samples are declared only in the separate QA application')
           PYMANIFEST
       - name: Prepare isolated API ${{ matrix.api }} emulator
         id: emulator
@@ -95,7 +96,7 @@ jobs:
           adb -s emulator-5580 install --user 0 -r androidApp/build/outputs/apk/androidTest/acceptance/androidApp-acceptance-androidTest.apk
           adb -s emulator-5580 shell am instrument --user 0 -w -e listener pos.android.qa.PersistentQaResults -e qaRunId "$QA_RUN_ID" -e cloudUrl https://nigerian-retail-pos-cloud-a03da41beea8.herokuapp.com ng.retailpos.android.acceptance.test/androidx.test.runner.AndroidJUnitRunner > native-results.log
           adb -s emulator-5580 shell run-as ng.retailpos.android.acceptance cat files/qa-results/last-run.json > native-results.json
-          python3 -c 'import json,os; r=json.load(open("native-results.json")); assert r["runId"]==os.environ["QA_RUN_ID"] and r["status"]=="finished" and r["androidApi"]==int(os.environ["QA_ANDROID_API"]) and r["tests"]==52 and r["failures"]==r["ignored"]==r["assumptions"]==0, r; print("All 52 native cases passed")'
+          python3 -c 'import json,os; r=json.load(open("native-results.json")); assert r["runId"]==os.environ["QA_RUN_ID"] and r["status"]=="finished" and r["androidApi"]==int(os.environ["QA_ANDROID_API"]) and r["tests"]==95 and r["failures"]==r["ignored"]==r["assumptions"]==0, r; print("All 95 native cases passed")'
       - name: Retain native results before the offline walkthrough
         if: always()
         uses: actions/upload-artifact@v7
@@ -110,6 +111,27 @@ jobs:
       - name: Inspect actual Android screens while offline
         if: ${{ always() && !cancelled() && matrix.api == 35 && steps.emulator.conclusion == 'success' }}
         run: python3 androidApp/qa/capture_parity.py emulator-5580 parity-screens
+      - name: Inspect new Android workflows while offline
+        if: ${{ always() && !cancelled() && matrix.api == 35 && steps.emulator.conclusion == 'success' }}
+        run: |
+          python3 androidApp/qa/capture_workflow_parity.py emulator-5580 workflow-parity
+          python3 - <<'PYWORKFLOW'
+          import json
+          r=json.load(open('workflow-parity/review.json'))
+          assert r['offlineScreensCaptured']==36 and len(r['reviewedWritesVerifiedByVisibleHistory'])==5, r
+          assert r['sampleShopOnly'] and r['inMemoryFixture'] and r['wifiDisabled'] and r['mobileDataDisabled'], r
+          assert r['productionPracticeEntryAndExitVerified'] and r['practiceCacheSessionRemovedAfterExit'], r
+          assert not r['fullMerchantUsabilityResearch'] and not r['physicalDeviceAcceptance'] and not r['documentPickerJourneysVerified'], r
+          print('All 36 real workflow screens and five reviewed writes verified')
+          PYWORKFLOW
+      - name: Retain new workflow screenshots and failure evidence
+        if: ${{ always() && matrix.api == 35 }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: Android-workflow-evidence-api-35-attempt-${{ github.run_attempt }}
+          path: workflow-parity/
+          retention-days: 7
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -119,6 +141,7 @@ jobs:
             native-results.log
             emulator.log
             parity-screens/
+            workflow-parity/
             androidApp/build/test-results/
             desktopApp/build/test-results/
             androidApp/build/outputs/apk/acceptance/*.apk
