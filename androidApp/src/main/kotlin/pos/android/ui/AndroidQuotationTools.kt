@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import pos.android.documents.*
 import pos.data.*
 import pos.domain.*
 import pos.ui.components.*
@@ -37,6 +38,7 @@ fun AndroidQuotationsScreen(repo:PosRepository,tenantId:String,onChanged:()->Uni
                 Text("Revision ${event.snapshot.version} · ${event.kind}",style=MaterialTheme.typography.titleSmall)
                 Text(event.reason);LabelValueRow("Agreed total",money(event.snapshot.totalMinor));Text("Expires ${event.snapshot.expiresOn}")
                 event.snapshot.lines.forEach {line ->Text("${line.productName} · ${line.quantityLabel} ${line.sellingUnit} · ${money(line.agreedUnitPriceMinor)} each")}
+                AndroidDocumentSave(repo,tenantId,"Export saved revision ${event.snapshot.version}",true) { repo.prepareAndroidQuotationDocument(tenantId,event.snapshot,true) }
             }}
         }},confirmButton={TextButton({history=null}){Text("Close")}})
     }
@@ -61,6 +63,7 @@ fun AndroidQuotationsScreen(repo:PosRepository,tenantId:String,onChanged:()->Uni
                 TextButton({action=quote to "cancel"}){Text("Cancel quotation")}
             }
             quote.saleId?.let {sale ->OutlinedButton({openReceipt(sale)},Modifier.fillMaxWidth()){Text("Open converted sale receipt")}}
+            AndroidDocumentSave(repo,tenantId,"Export quotation revision ${quote.version}",true) { repo.prepareAndroidQuotationDocument(tenantId,quote) }
             TextButton({history=quote}){Text("Saved revision history")}
         }}
     }

@@ -38,9 +38,9 @@ class AndroidReceiptDesignTest {
                     try {
                         bitmap.eraseColor(Color.WHITE);page.render(bitmap,null,null,PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                         val xs=mutableListOf<Int>()
-                        for(y in 0 until minOf(90,page.height))for(x in 0 until page.width) {
+                        for(y in 0 until minOf(if(paper=="A4")60 else 29,page.height))for(x in 0 until page.width) {
                             val pixel=bitmap.getPixel(x,y)
-                            if(Color.blue(pixel)>180 && Color.red(pixel)<100 && Color.green(pixel)<100)xs+=x
+                            if(if(paper=="A4")Color.blue(pixel)>180 && Color.red(pixel)<100 && Color.green(pixel)<100 else Color.red(pixel)<100 && Color.green(pixel)<100 && Color.blue(pixel)<100)xs+=x
                         }
                         assertTrue("Heading ink missing on $paper",xs.isNotEmpty())
                         val centre=(xs.minOrNull()!!+xs.maxOrNull()!!)/2f
