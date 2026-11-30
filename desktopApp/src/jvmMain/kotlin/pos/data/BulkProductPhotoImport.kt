@@ -31,7 +31,7 @@ fun PosRepository.reviewProductPhotoFolder(tenantId: String, folder: Path): Prod
             paths.filter {
                 Files.isRegularFile(it, NOFOLLOW_LINKS) &&
                     it.fileName.toString().substringAfterLast('.', "").lowercase(Locale.ROOT) in setOf("png", "jpg", "jpeg")
-            }.limit((MAX_PHOTOS + 1).toLong()).toList()
+            }.limit((MAX_PHOTOS + 1).toLong()).iterator().asSequence().toList()
         }
         require(files.size <= MAX_PHOTOS) { "Choose a folder with at most $MAX_PHOTOS PNG or JPEG files." }
         val codes = cataloguePhotoCodes(products(tenantId))
