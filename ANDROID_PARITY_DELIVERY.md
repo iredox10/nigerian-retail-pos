@@ -13,6 +13,8 @@ Reference lock: DESIGN_GUIDE.md and design/DESIGN_BRIEF.md remain authoritative.
 - [ ] Current/historical quotation and sale-document exports; receipt renderer parity.
 - [ ] Owner contributions/drawings/corrections, opening/closing denomination sheets, expense evidence/history/export.
 - [ ] Offline searchable help, isolated practice, measured/redacted diagnostics, hierarchical Back and selected navigation semantics.
+- [ ] Opening-cost and FIFO source-ledger exports, configurable/current/historical debt ageing, camera barcode decoding and stock/sales/activity filters.
+- [ ] Barcode/price label PNG and native print requests; owner-money, purchase-order/delivery and additional stock/payment CSV exports.
 - [ ] Wire every editor into an authorized contextual entry point; remove obsolete unavailable copy only where implementation is real.
 - [ ] Add native tests for stale/denied/retry/restore and financial conservation; run JVM/native API 30/32/35 checks.
 - [ ] Capture actual offline rendered workflows and retain current evidence; reconcile README, coverage and remaining-feature checklist.

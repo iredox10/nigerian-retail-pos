@@ -4,6 +4,8 @@ Requested 27 November 2026. This is the active full-scope checklist, superseding
 
 ## 1. Android everyday workflow parity
 
+30 November continuation: the parity editors, account/cash corrections, documents, help/practice/diagnostics, filters/scanning, cost/ageing and remaining label/CSV export source are implemented. The unchecked delivery rows below remain pending the expanded native/rendered acceptance run; they are not claims that source is still absent. See [ANDROID_PARITY_DELIVERY.md](ANDROID_PARITY_DELIVERY.md) and [BUILD_STATUS.md](BUILD_STATUS.md). Shared-core features and physical/accessibility acceptance stay separate.
+
 - [x] Reviewed CSV product import, template, bounded UTF-8 reading, row errors, duplicate checks and atomic application.
 - [x] Reviewed existing-catalogue CSV update/repricing with version checks and preserved history.
 - [ ] Complete native/rendered acceptance for the existing supplier edit/archive/restore and contact-history screens.
