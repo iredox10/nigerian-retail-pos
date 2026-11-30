@@ -15,10 +15,6 @@ import java.awt.print.PrinterJob
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import javax.swing.JFileChooser
 import javax.swing.JOptionPane
 import javax.swing.SwingUtilities
@@ -181,8 +177,3 @@ private fun <T> onSwing(block: () -> T): T {
     SwingUtilities.invokeAndWait(task)
     return task.get()
 }
-
-fun receiptDate(iso: String): String = runCatching {
-    DateTimeFormatter.ofPattern("dd MMM yyyy · HH:mm 'WAT'", Locale.UK)
-        .withZone(ZoneId.of("Africa/Lagos")).format(Instant.parse(iso))
-}.getOrDefault(iso)

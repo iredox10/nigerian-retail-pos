@@ -19,7 +19,7 @@ object OwnerCashCsv {
         }
         fun text(value:String)=CsvCell.Text(value)
         fun money(value:Long)=CsvCell.Number(BigDecimal.valueOf(value,2).toPlainString())
-        return CsvService.encode(listOf("Record ID","Recorded at WAT","Recorded at UTC","Movement","Owner","Cash added NGN","Cash taken NGN","Signed drawer change NGN","Reason","Correction of record ID","Drawer shift ID","Cash ledger entry ID","From WAT","Through WAT"),
+        return CsvData.encode(listOf("Record ID","Recorded at WAT","Recorded at UTC","Movement","Owner","Cash added NGN","Cash taken NGN","Signed drawer change NGN","Reason","Correction of record ID","Drawer shift ID","Cash ledger entry ID","From WAT","Through WAT"),
             records.filter {range==null || range.contains(it.createdAt)}.sortedWith(compareBy<OwnerCashRecord> {Instant.parse(it.createdAt)}.thenBy {it.id}).map {row ->
                 listOf(text(row.id),text(receiptDate(row.createdAt)),text(row.createdAt),text(label(row.kind)),text(row.ownerName),money(if(row.amountMinor>0)row.amountMinor else 0),money(if(row.amountMinor<0)Math.negateExact(row.amountMinor) else 0),money(row.amountMinor),text(row.reason),text(row.reversesId.orEmpty()),text(row.shiftId),text(row.cashEntryId),text(range?.from?.toString() ?: "All dates"),text(range?.through?.toString() ?: "All dates"))
             })
