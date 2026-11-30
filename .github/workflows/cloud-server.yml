@@ -57,7 +57,7 @@ jobs:
           ./gradlew --no-daemon --max-workers=2
           -Dorg.gradle.jvmargs='-Xmx2300m -XX:ActiveProcessorCount=2 -Dfile.encoding=UTF-8'
           -Pkotlin.compiler.execution.strategy=in-process
-          :server:test --tests pos.cloud.server.CloudServerIntegrationTest
+          :cloudClient:test :server:test --tests pos.cloud.server.CloudServerIntegrationTest
           --tests pos.cloud.server.CloudSecurityTest --tests pos.cloud.server.SmtpConfigurationTest
       - name: Require all twenty local server cases without skips
         run: |
@@ -77,6 +77,8 @@ jobs:
         if: always()
         with:
           name: Cloud-server-acceptance-reports
-          path: server/build/test-results/test/
+          path: |
+            server/build/test-results/test/
+            cloudClient/build/test-results/test/
           if-no-files-found: warn
           retention-days: 7
