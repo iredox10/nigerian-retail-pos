@@ -1,0 +1,17 @@
+{
+  "section": "bundles",
+  "failureSurface": {
+    "activity": "pos.android.qa.WorkflowPreviewActivity",
+    "process": "ng.retailpos.android.acceptance:workflowqa"
+  },
+  "captures": [
+    {
+      "name": "bundles",
+      "section": "bundles",
+      "visibleEvidence": "Bundles",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    }
+  ],
+  "writes": []
+}

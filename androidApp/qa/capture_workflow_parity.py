@@ -44,6 +44,29 @@ def field_for_label(root, label):
     return adjacent[0] if len(adjacent) == 1 else None
 
 
+def scroll_gesture(root, direction):
+    viewports = [rect(n) for n in root.iter('node')
+                 if n.attrib.get('scrollable') == 'true' or n.attrib.get('class') == 'android.widget.ScrollView']
+    viewports = [r for r in viewports if r[2] - r[0] >= 96 and r[3] - r[1] >= 96]
+    if not viewports:
+        return None
+    x1, y1, x2, y2 = min(viewports, key=lambda r: (r[2] - r[0]) * (r[3] - r[1]))
+    top, bottom = int(y1 + (y2 - y1) * .30), int(y1 + (y2 - y1) * .80)
+    return (str((x1 + x2) // 2), str(bottom if direction == 1 else top),
+            str((x1 + x2) // 2), str(top if direction == 1 else bottom))
+
+
+def field_inside_scroll_viewports(root, field):
+    x1, y1, x2, y2 = rect(field)
+    for parent in root.iter('node'):
+        if parent.attrib.get('scrollable') == 'true' or parent.attrib.get('class') == 'android.widget.ScrollView':
+            if any(child is field for child in parent.iter('node')):
+                a, b, c, d = rect(parent)
+                if not (a <= x1 < x2 <= c and b <= y1 < y2 <= d):
+                    return False
+    return True
+
+
 class WorkflowCapture:
     def __init__(self, serial, destination):
         assert re.fullmatch(r'emulator-\d+', serial), 'Only an explicitly selected emulator is allowed'
@@ -87,11 +110,13 @@ class WorkflowCapture:
         self.call('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
         time.sleep(.35)
 
-    def swipe(self, direction):
+    def swipe(self, direction, root):
         self.own_foreground()
-        # Coordinates are used only for scroll gestures; actions always use actual UI nodes.
-        start, end = (.78, .50) if direction == 1 else (.43, .74)
-        self.call('shell', 'input', 'swipe', str(self.width // 2), str(int(self.height * start)), str(self.width // 2), str(int(self.height * end)), '450')
+        gesture = scroll_gesture(root, direction)
+        if gesture is None:
+            return
+        # The dialog footer is outside its scroll viewport; use the observed container.
+        self.call('shell', 'input', 'swipe', *gesture, '450')
         time.sleep(.25)
 
     def find(self, text=None, predicate=None, scroll=False):
@@ -108,7 +133,7 @@ class WorkflowCapture:
                     if signature == previous:
                         break
                     previous = signature
-                    self.swipe(direction)
+                    self.swipe(direction, root)
                 else:
                     time.sleep(.5)
         raise AssertionError('Could not find visible workflow QA action: ' + str(text or predicate))
@@ -130,7 +155,7 @@ class WorkflowCapture:
             for _ in range(20):
                 root = self.tree()
                 field = field_for_label(root, label)
-                if field is not None and self.visible(field) and rect(field)[3] - rect(field)[1] >= 56:
+                if field is not None and self.visible(field) and field_inside_scroll_viewports(root, field) and rect(field)[3] - rect(field)[1] >= 56:
                     self.tap(field)
                     focused = field_for_label(self.tree(), label)
                     assert focused is not None and focused.attrib.get('focused') == 'true', 'Labelled QA field did not receive focus: ' + label
@@ -148,7 +173,7 @@ class WorkflowCapture:
                 if signature == previous:
                     break
                 previous = signature
-                self.swipe(direction)
+                self.swipe(direction, root)
         raise AssertionError('Could not find editable labelled QA field: ' + label)
 
     def capture(self, name, expected):
