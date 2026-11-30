@@ -36,52 +36,48 @@ fun AndroidPromotionsScreen(repo: PosRepository, tenantId: String, onChanged: ()
     val units = remember(result) { result?.third.orEmpty().associateBy { it.id } }
     val today = LocalDate.now(promotionZone).toString()
 
-    Column(Modifier.fillMaxSize().imePadding(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SectionHeader("Promotions", "Schedule a discount for an item and apply it when selling.", Modifier.fillMaxWidth())
-            PosButton("New promotion", { selected = null; editing = true }, enabled = loaded.isSuccess)
+    val matching = result?.first.orEmpty().filter { usage ->
+        val terms = usage.promotion.terms
+        terms.name.contains(search.trim(), true) || products[terms.productId]?.name?.contains(search.trim(), true) == true
+    }
+    LazyColumn(Modifier.fillMaxSize().imePadding(),contentPadding=PaddingValues(bottom=24.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
+        item(key="promotions-heading") {SectionHeader("Promotions", "Schedule a discount for an item and apply it when selling.", Modifier.fillMaxWidth())}
+        item(key="promotions-create") {PosButton("New promotion", { selected = null; editing = true }, enabled = loaded.isSuccess)}
+        item(key="promotions-load") {OperationsLoadState(loadState,"promotions",{revision++})}
+        item(key="promotions-device-time") {Text("Uses the device date in Africa/Lagos (WAT). Rules and sale limits reflect records saved on this device.",style=MaterialTheme.typography.bodySmall)}
+        notice?.let {item(key="promotions-saved") {InlineNotice(it, tone = NoticeTone.Success)}}
+        item(key="promotions-search") {PosTextField(search, { search = it }, "Find a promotion", Modifier.fillMaxWidth(), hint = "Promotion or item name")}
+        if (matching.isEmpty() && loaded.isSuccess) item {
+            EmptyState("No matching promotions", "Create a promotion to set its item, dates and discount.")
         }
-        OperationsLoadState(loadState,"promotions",{revision++})
-        Text("Uses the device date in Africa/Lagos (WAT). Rules and sale limits reflect records saved on this device.",style=MaterialTheme.typography.bodySmall)
-        notice?.let { InlineNotice(it, tone = NoticeTone.Success) }
-        PosTextField(search, { search = it }, "Find a promotion", Modifier.fillMaxWidth(), hint = "Promotion or item name")
-        val matching = result?.first.orEmpty().filter { usage ->
-            val terms = usage.promotion.terms
-            terms.name.contains(search.trim(), true) || products[terms.productId]?.name?.contains(search.trim(), true) == true
-        }
-        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (matching.isEmpty() && loaded.isSuccess) item {
-                EmptyState("No matching promotions", "Create a promotion to set its item, dates and discount.")
+        items(matching, key = { it.promotion.id }) { usage ->
+            val promotion = usage.promotion
+            val terms = promotion.terms
+            val product = products[terms.productId]
+            val unit = terms.sellingUnitId?.let { units[it] }
+            val state = when {
+                terms.archived -> "Archived"
+                product?.archived == true || unit?.archived == true -> "Item unavailable"
+                today < terms.from -> "Scheduled"
+                today > terms.through -> "Ended"
+                terms.maximumSales?.let { usage.sales >= it.toLong() } == true -> "Sale limit reached"
+                else -> "Available"
             }
-            items(matching, key = { it.promotion.id }) { usage ->
-                val promotion = usage.promotion
-                val terms = promotion.terms
-                val product = products[terms.productId]
-                val unit = terms.sellingUnitId?.let { units[it] }
-                val state = when {
-                    terms.archived -> "Archived"
-                    product?.archived == true || unit?.archived == true -> "Item unavailable"
-                    today < terms.from -> "Scheduled"
-                    today > terms.through -> "Ended"
-                    terms.maximumSales?.let { usage.sales >= it.toLong() } == true -> "Sale limit reached"
-                    else -> "Available"
-                }
-                Surface(shape = MaterialTheme.shapes.medium) {
-                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Text(terms.name, Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleLarge)
-                            StatusPill(state, NoticeTone.Neutral)
-                        }
-                        val unitName = unit?.name ?: product?.unit.orEmpty()
-                        val quantity = quantityLabel(terms.minimumQuantity.toLong(), terms.quantityPrecision)
-                        Text("${product?.name.orEmpty()} · From $quantity $unitName · ${promotionReductionLabel(terms)}",
-                            style = MaterialTheme.typography.bodyMedium)
-                        Text("${terms.from} to ${terms.through} · WAT · ${usage.sales}${terms.maximumSales?.let { " of $it" }.orEmpty()} sales",
-                            style = MaterialTheme.typography.bodySmall)
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            NeutralButton("Edit promotion", { selected = promotion; editing = true },modifier=Modifier.heightIn(min=48.dp))
-                            NeutralButton("History", { history = promotion },modifier=Modifier.heightIn(min=48.dp))
-                        }
+            Surface(shape = MaterialTheme.shapes.medium) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(terms.name, Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleLarge)
+                        StatusPill(state, NoticeTone.Neutral)
+                    }
+                    val unitName = unit?.name ?: product?.unit.orEmpty()
+                    val quantity = quantityLabel(terms.minimumQuantity.toLong(), terms.quantityPrecision)
+                    Text("${product?.name.orEmpty()} · From $quantity $unitName · ${promotionReductionLabel(terms)}",
+                        style = MaterialTheme.typography.bodyMedium)
+                    Text("${terms.from} to ${terms.through} · WAT · ${usage.sales}${terms.maximumSales?.let { " of $it" }.orEmpty()} sales",
+                        style = MaterialTheme.typography.bodySmall)
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        NeutralButton("Edit promotion", { selected = promotion; editing = true },modifier=Modifier.heightIn(min=48.dp))
+                        NeutralButton("History", { history = promotion },modifier=Modifier.heightIn(min=48.dp))
                     }
                 }
             }

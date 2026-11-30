@@ -29,29 +29,25 @@ fun AndroidPriceListsScreen(repo:PosRepository,tenantId:String,onChanged:()->Uni
     var message by remember(tenantId) {mutableStateOf<String?>(null)}
     val loadState=operationsLoad(repo,tenantId,revision) {repo.priceLists(tenantId)}
     val loaded=loadState ?: Result.success(emptyList())
-    Column(Modifier.fillMaxSize().imePadding(),verticalArrangement=Arrangement.spacedBy(16.dp)) {
-        Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
-            SectionHeader("Price lists","Retail, wholesale and customer quantity prices · Apply explicitly when selling",Modifier.fillMaxWidth())
-            PosButton("New price list",{selected=null;editing=true},enabled=loadState?.isSuccess==true)
-        }
-        InlineNotice("Normal prices stay unchanged","List prices can match or reduce normal prices. To charge more, raise the normal selling price first. No price list is applied automatically.",NoticeTone.Info)
-        OperationsLoadState(loadState,"price lists",{revision++})
-        message?.let {InlineNotice(it,tone=NoticeTone.Success)}
-        PosTextField(search,{search=it},"Find a price list",hint="Name or retail, wholesale, customer")
-        val lists=loaded.getOrDefault(emptyList()).filter {it.details.name.contains(search,true) || it.details.kind.label.contains(search,true)}
-        LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-            if(lists.isEmpty() && loadState?.isSuccess==true) item {EmptyState("No matching price lists","Create a list, choose goods and add the quantity needed for each price.")}
-            items(lists,key={it.id}) {list ->Surface(shape=MaterialTheme.shapes.medium) {Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                    Text(list.details.name,Modifier.fillMaxWidth(),style=MaterialTheme.typography.titleLarge)
-                    StatusPill(if(list.details.archived) "Archived" else list.details.kind.label,NoticeTone.Neutral)
-                    NeutralButton("Edit list",{selected=list;editing=true},modifier=Modifier.heightIn(min=48.dp))
-                    NeutralButton("History",{history=list},modifier=Modifier.heightIn(min=48.dp))
-                }
-                Text("${list.details.tiers.size} quantity price(s) · Revision ${list.version} · ${list.updatedAt}",style=MaterialTheme.typography.bodySmall)
-                list.details.customerId?.let {Text("Customer account: $it",style=MaterialTheme.typography.bodySmall)}
-            }}}
-        }
+    val lists=loaded.getOrDefault(emptyList()).filter {it.details.name.contains(search,true) || it.details.kind.label.contains(search,true)}
+    LazyColumn(Modifier.fillMaxSize().imePadding(),contentPadding=PaddingValues(bottom=24.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
+        item(key="price-lists-heading") {SectionHeader("Price lists","Retail, wholesale and customer quantity prices · Apply explicitly when selling",Modifier.fillMaxWidth())}
+        item(key="price-lists-create") {PosButton("New price list",{selected=null;editing=true},enabled=loadState?.isSuccess==true)}
+        item(key="price-lists-explanation") {InlineNotice("Normal prices stay unchanged","List prices can match or reduce normal prices. To charge more, raise the normal selling price first. No price list is applied automatically.",NoticeTone.Info)}
+        item(key="price-lists-load") {OperationsLoadState(loadState,"price lists",{revision++})}
+        message?.let {item(key="price-lists-saved") {InlineNotice(it,tone=NoticeTone.Success)}}
+        item(key="price-lists-search") {PosTextField(search,{search=it},"Find a price list",hint="Name or retail, wholesale, customer")}
+        if(lists.isEmpty() && loadState?.isSuccess==true) item {EmptyState("No matching price lists","Create a list, choose goods and add the quantity needed for each price.")}
+        items(lists,key={it.id}) {list ->Surface(shape=MaterialTheme.shapes.medium) {Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                Text(list.details.name,Modifier.fillMaxWidth(),style=MaterialTheme.typography.titleLarge)
+                StatusPill(if(list.details.archived) "Archived" else list.details.kind.label,NoticeTone.Neutral)
+                NeutralButton("Edit list",{selected=list;editing=true},modifier=Modifier.heightIn(min=48.dp))
+                NeutralButton("History",{history=list},modifier=Modifier.heightIn(min=48.dp))
+            }
+            Text("${list.details.tiers.size} quantity price(s) · Revision ${list.version} · ${list.updatedAt}",style=MaterialTheme.typography.bodySmall)
+            list.details.customerId?.let {Text("Customer account: $it",style=MaterialTheme.typography.bodySmall)}
+        }}}
     }
     if(editing) PriceListEditor(repo,tenantId,selected,{editing=false}) {saved ->message="${saved.details.name} saved. Existing sales retain their original prices.";editing=false;revision++;onChanged()}
     history?.let {list ->
