@@ -96,7 +96,7 @@ jobs:
           adb -s emulator-5580 install --user 0 -r androidApp/build/outputs/apk/androidTest/acceptance/androidApp-acceptance-androidTest.apk
           adb -s emulator-5580 shell am instrument --user 0 -w -e listener pos.android.qa.PersistentQaResults -e qaRunId "$QA_RUN_ID" -e cloudUrl https://nigerian-retail-pos-cloud-a03da41beea8.herokuapp.com ng.retailpos.android.acceptance.test/androidx.test.runner.AndroidJUnitRunner > native-results.log
           adb -s emulator-5580 shell run-as ng.retailpos.android.acceptance cat files/qa-results/last-run.json > native-results.json
-          python3 -c 'import json,os; r=json.load(open("native-results.json")); assert r["runId"]==os.environ["QA_RUN_ID"] and r["status"]=="finished" and r["androidApi"]==int(os.environ["QA_ANDROID_API"]) and r["tests"]==96 and r["failures"]==r["ignored"]==r["assumptions"]==0, r; print("All 96 native cases passed")'
+          python3 -c 'import json,os; r=json.load(open("native-results.json")); assert r["runId"]==os.environ["QA_RUN_ID"] and r["status"]=="finished" and r["androidApi"]==int(os.environ["QA_ANDROID_API"]) and r["tests"]==99 and r["failures"]==r["ignored"]==r["assumptions"]==0, r; print("All 99 native cases passed")'
       - name: Retain native results before the offline walkthrough
         if: always()
         uses: actions/upload-artifact@v7
@@ -128,11 +128,11 @@ jobs:
           python3 - <<'PYWORKFLOW'
           import json
           r=json.load(open('workflow-parity/review.json'))
-          assert r['offlineScreensCaptured']==36 and len(r['reviewedWritesVerifiedByVisibleHistory'])==5, r
+          assert r['offlineScreensCaptured']==43 and len(r['reviewedWritesVerifiedByVisibleHistory'])==5, r
           assert r['sampleShopOnly'] and r['inMemoryFixture'] and r['wifiDisabled'] and r['mobileDataDisabled'], r
           assert r['productionPracticeEntryAndExitVerified'] and r['practiceCacheSessionRemovedAfterExit'], r
           assert not r['fullMerchantUsabilityResearch'] and not r['physicalDeviceAcceptance'] and not r['documentPickerJourneysVerified'], r
-          print('All 36 real workflow screens and five reviewed writes verified')
+          print('All 43 real workflow screens and five reviewed writes verified')
           PYWORKFLOW
       - name: Retain new workflow screenshots and failure evidence
         if: ${{ always() && matrix.api == 35 }}

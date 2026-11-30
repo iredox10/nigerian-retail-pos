@@ -14,7 +14,7 @@ PROCESS = PACKAGE + ':workflowqa'
 PRACTICE_ACTIVITY = 'pos.android.AndroidPracticeActivity'
 PRACTICE_PROCESS = PACKAGE + ':practice'
 SECTIONS = ('bundles', 'minimums', 'price-lists', 'promotions', 'variants', 'repacking',
-            'customers', 'money', 'suppliers', 'quotations', 'sales', 'help', 'costs', 'ageing')
+            'customers', 'money', 'suppliers', 'quotations', 'sales', 'help', 'costs', 'ageing', 'labels', 'csv-exports', 'purchases')
 
 
 def rect(node):
@@ -50,7 +50,7 @@ def scroll_gesture(root, direction):
     viewports = [r for r in viewports if r[2] - r[0] >= 96 and r[3] - r[1] >= 96]
     if not viewports:
         return None
-    x1, y1, x2, y2 = min(viewports, key=lambda r: (r[2] - r[0]) * (r[3] - r[1]))
+    x1, y1, x2, y2 = max(viewports, key=lambda r: (r[2] - r[0]) * (r[3] - r[1]))
     top, bottom = int(y1 + (y2 - y1) * .30), int(y1 + (y2 - y1) * .80)
     return (str((x1 + x2) // 2), str(bottom if direction == 1 else top),
             str((x1 + x2) // 2), str(top if direction == 1 else bottom))
@@ -321,6 +321,8 @@ class WorkflowCapture:
         self.tap_text('Save owner cash movement')
         self.capture('owner-cash-saved-history', 'Owner money added')
         self.writes.append('ownerContributionWithCashHistory')
+        self.tap_text('Preview owner money CSV')
+        self.capture('owner-money-csv-preview', 'Choose document and save CSV')
 
         self.open('suppliers', 'Suppliers')
         self.tap_text('Payments, returns and receipt history')
@@ -343,6 +345,16 @@ class WorkflowCapture:
         self.tap_text('Review unpaid receipt balances')
         self.capture('customer-ageing-receipts', 'QA Ada')
         self.tap_text('Cancel')
+        self.open('labels', 'Barcode & price labels')
+        self.tap_text('Review barcode label')
+        self.capture('barcode-price-label-preview', 'Label preview for QA soap, piece, barcode 000012345678')
+        self.open('purchases', 'Purchase orders')
+        self.tap_text('View order and delivery history')
+        self.tap_text('Preview order and delivery CSV')
+        self.capture('purchase-order-delivery-csv-preview', 'Choose document and save CSV')
+        self.open('csv-exports', 'Export CSV records')
+        self.tap_text('Generate exact preview')
+        self.capture('csv-saved-records-preview', 'Choose document & save CSV')
         self.tap_text('Close workflow sample')
         self.call('shell', 'am', 'force-stop', PACKAGE)
         metadata = {

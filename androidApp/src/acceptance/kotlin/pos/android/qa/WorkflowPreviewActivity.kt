@@ -69,6 +69,9 @@ class WorkflowPreviewActivity : ComponentActivity() {
                         "help" -> AndroidHelpScreen()
                         "costs" -> AndroidStockCostsScreen(repo, tenant) { revision++ }
                         "ageing" -> AndroidCustomerAgeingScreen(repo, tenant)
+                        "labels" -> AndroidBarcodeLabelsScreen(repo, tenant)
+                        "csv-exports" -> AndroidCsvExportScreen(repo, tenant)
+                        "purchases" -> AndroidPurchaseOrdersScreen(repo, tenant) { revision++ }
                     }
                 }
             }
@@ -77,7 +80,7 @@ class WorkflowPreviewActivity : ComponentActivity() {
 
     private fun seed(repo: PosRepository): String {
         val tenant = repo.createTenant("QA workflow sample only").id
-        val soap = repo.addProduct(tenant, "QA soap", "piece", 100000, 40.0)
+        val soap = repo.addProduct(tenant, "QA soap", "piece", 100000, 40.0, barcode = "000012345678")
         repo.addSellingUnit(tenant, soap.id, "six pack", 6, 550000, operationId = "qa-six-pack")
         val rice = repo.addProduct(tenant, "QA loose rice", "kg", 200000, 20.125, quantityPrecision = 3)
         val bag = repo.addProduct(tenant, "QA rice bag", "bag", 8000000, 4.0)
@@ -89,6 +92,9 @@ class WorkflowPreviewActivity : ComponentActivity() {
             operationId = "qa-cash-sale", cashGivenMinor = 100000)
         val supplier = repo.addSupplierProfile(tenant, SupplierDetails("QA Market Supply", paymentTerms = "Sample payment due in 7 days"), "qa-supplier")
         repo.receiveStockForSupplier(tenant, soap.id, 10, 70000, 0, supplier.id, "qa-unpaid-receipt")
+        val purchase = repo.createPurchaseOrder(tenant, supplier.id, listOf(PurchaseOrderLineInput("qa-order-line", soap.id, 6, 70000)), "Generated QA purchase order", "qa-purchase-order")
+        val approved = repo.approvePurchaseOrder(tenant, purchase.id, purchase.version, "qa-purchase-approval")
+        repo.receivePurchaseOrder(tenant, approved.id, listOf(PurchaseDeliveryInput("qa-order-line", 3, 0, 0)), approved.version, "qa-purchase-delivery")
         repo.saveBundle(tenant, "qa-bundle", "QA soap pair", true, 190000,
             listOf(BundleComponentInput(soap.id, null, 2)), 0, "Generated QA bundle sample", "qa-bundle-definition")
         repo.saveRepackingRecipe(tenant, "qa-recipe", RepackingRecipeDetails("QA open rice bag", bag.id, bag.name, bag.unit, 0, 1,
@@ -116,6 +122,6 @@ class WorkflowPreviewActivity : ComponentActivity() {
 
     companion object {
         private val sections = setOf("bundles", "minimums", "price-lists", "promotions", "variants", "repacking", "customers",
-            "money", "suppliers", "quotations", "sales", "help", "costs", "ageing")
+            "money", "suppliers", "quotations", "sales", "help", "costs", "ageing", "labels", "csv-exports", "purchases")
     }
 }

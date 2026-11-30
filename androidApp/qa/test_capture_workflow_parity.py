@@ -101,6 +101,11 @@ class WorkflowCaptureSafetyTest(unittest.TestCase):
         field.set('bounds','[122,700][598,800]')
         self.assertTrue(field_inside_scroll_viewports(root,field))
 
+    def test_csv_outer_viewport_wins_over_horizontal_chips_and_nested_preview(self):
+        root = ET.fromstring('<hierarchy><node scrollable="true" bounds="[32,220][688,1220]"><node scrollable="true" bounds="[32,440][688,536]"/><node scrollable="true" bounds="[32,650][688,990]"/></node></hierarchy>')
+        _,start,_,end = map(int,scroll_gesture(root,1))
+        self.assertEqual(1020,start);self.assertEqual(520,end)
+
     def test_no_scroll_container_never_generates_a_guessed_gesture(self):
         self.assertIsNone(scroll_gesture(ET.fromstring('<hierarchy/>'),1))
 
