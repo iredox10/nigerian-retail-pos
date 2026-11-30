@@ -84,6 +84,11 @@ class AndroidCatalogueWorkflowParityTest {
         assertEquals(change, repo.saveProductVariant(shop, productId, change.variant, 1, "Clarified family label", "label"))
         assertThrows(IllegalArgumentException::class.java) { repo.saveProductVariant(shop, productId, null, 1, "Stale clear request", "stale-label") }
         repo.saveProductVariant(shop, productId, null, 2, "Remove family assignment", "clear")
+        // A refreshed history must not replace the editor's original version or block its exact retry.
+        assertEquals(change, repo.saveProductVariant(shop, productId, change.variant, 1, "Clarified family label", "label"))
+        assertThrows(IllegalArgumentException::class.java) {
+            repo.saveProductVariant(shop, productId, ProductVariant("Another family", "Small"), 1, "Original editor baseline", "stale-after-refresh")
+        }
         assertEquals(3, repo.productVariantHistory(shop, productId).size)
         assertTrue(repo.cashEntries(shop).isEmpty()); assertTrue(repo.sales(shop).isEmpty())
         val restored = repo.restoreTenantSnapshot(repo.exportTenantSnapshot(shop), "Recovered matrix")

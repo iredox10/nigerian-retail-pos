@@ -176,8 +176,8 @@ private fun AndroidMatrixCreator(repo: PosRepository, tenantId: String, dismiss:
 private fun AndroidVariantFamilyEditor(repo: PosRepository, tenantId: String, product: Product, dismiss: () -> Unit, saved: () -> Unit) {
     var revision by remember { mutableIntStateOf(0) }
     val loaded = operationsLoad(repo, tenantId, revision) { repo.productVariantHistory(tenantId, product.id) }
-    var initialized by remember { mutableStateOf(false) }
-    var expectedVersion by remember { mutableLongStateOf(0) }
+    var baseline by remember { mutableStateOf<List<ProductVariantChange>?>(null) }
+    val expectedVersion = baseline?.lastOrNull()?.version ?: 0
     var family by rememberSaveable { mutableStateOf("") }
     var label by rememberSaveable { mutableStateOf("") }
     var remove by rememberSaveable { mutableStateOf(false) }
@@ -185,9 +185,10 @@ private fun AndroidVariantFamilyEditor(repo: PosRepository, tenantId: String, pr
     var reviewed by remember { mutableStateOf(false) }
     val operation = rememberSaveable { UUID.randomUUID().toString() }
     LaunchedEffect(loaded) {
-        if (!initialized && loaded?.isSuccess == true) {
-            val current = loaded.getOrNull()?.lastOrNull()?.variant
-            family = current?.family.orEmpty(); label = current?.label.orEmpty(); expectedVersion = loaded.getOrNull()?.lastOrNull()?.version ?: 0; initialized = true
+        if (baseline == null && loaded?.isSuccess == true) {
+            val initial = requireNotNull(loaded.getOrNull()).toList()
+            val current = initial.lastOrNull()?.variant
+            family = current?.family.orEmpty(); label = current?.label.orEmpty(); baseline = initial
         }
     }
     if (product.archived) {
@@ -198,7 +199,7 @@ private fun AndroidVariantFamilyEditor(repo: PosRepository, tenantId: String, pr
             }
         }, confirmButton = { TextButton(dismiss) { Text("Close") } })
     } else OperationsDialog("Family label · ${product.name}", dismiss, if (reviewed) "Save family label" else "Review family label", action = {
-        val events = requireNotNull(loaded?.getOrThrow()) { "Wait for family history to load." }
+        val events = requireNotNull(baseline) { "Wait for family history to load." }
         val variant = if (remove) null else ProductVariant(family.trim(), label.trim())
         require(reason.trim().length in 3..250) { "Enter a reason from 3 to 250 characters." }
         require(events.lastOrNull()?.variant != variant) { "Change the family label before saving." }
