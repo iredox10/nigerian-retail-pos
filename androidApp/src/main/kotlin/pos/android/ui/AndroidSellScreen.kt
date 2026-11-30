@@ -23,6 +23,7 @@ import kotlinx.coroutines.withContext
 import pos.data.*
 import pos.domain.*
 import pos.ui.components.*
+import pos.android.scanning.rememberProductBarcodeScanner
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
@@ -45,6 +46,12 @@ fun AndroidSellScreen(
     val customers = remember(revision,cloudRevision) { runCatching { repo.customers(tenantId) } }
     val reservations = remember(revision,cloudRevision) { runCatching { repo.orderReservedQuantities(tenantId) } }
     var search by remember { mutableStateOf("") }
+    var catalogueMode by remember {mutableStateOf("all")}
+    var category by remember {mutableStateOf<String?>(null)}
+    var categoryMenu by remember {mutableStateOf(false)}
+    var frequentRevision by remember {mutableIntStateOf(0)}
+    val frequent=operationsLoad(repo,tenantId,Triple(revision,catalogueMode,frequentRevision)) {if(catalogueMode=="frequent")repo.frequentItemIds(tenantId) else emptyList()}
+
     var stage by remember { mutableStateOf("items") }
     var editing by remember { mutableStateOf<CartLine?>(null) }
     var adding by remember { mutableStateOf<Product?>(null) }
@@ -99,22 +106,20 @@ fun AndroidSellScreen(
         selectingPrices=false;selectingPromotion=null;editingBasket=false;pricingCustomer=false
         approvalId = null; approvalFingerprint = null; approvalRefresh++
     }
-    fun addBarcode() {
-        val barcode = search.trim()
-        val pack = units.firstOrNull { it.barcode == barcode }
-        val product = products.firstOrNull { it.barcode == barcode } ?: pack?.let { p -> products.firstOrNull { it.id == p.productId } }
-        if (product == null) { error = "No item matches this barcode. Search by name or add it in Stock."; return }
+    fun addBarcode(code:String=search) {
+        if(busy || completed!=null || loadError!=null || lineResult.isFailure || totalResult.isFailure || stage=="payment") {
+            error="Return to the items in an available unfinished sale before adding a barcode.";return
+        }
         try {
-            val step = if (pack == null) Math.toIntExact(quantityScaleFactor(product.quantityPrecision)) else 1
-            val option = if (pack == null) CartLine(product, step) else CartLine(product, 1, pack.id, pack.name, pack.priceMinor, pack.baseUnitsPerUnit)
-            val previous = lines.firstOrNull { it.key == option.key }
-            val updated = previous?.copy(quantity = Math.addExact(previous.quantity, step)) ?: option
-            val candidate = lines.filterNot { it.key == option.key } + updated
-            val available = product.unreservedStock(reservations.getOrThrow()[product.id] ?: 0L)
-            require(candidate.filter { it.product.id == product.id }.fold(0L) { sum, line -> Math.addExact(sum, line.baseQuantity) } <= available) { "Not enough available stock for this quantity." }
-            if (changeLines(candidate)) search = ""
-        } catch (failure: Exception) { error = failure.message }
+            val option=resolveSellBarcode(products,units,code)
+            val candidate=addSellBarcode(lines,option)
+            val product=option.product
+            val available=product.unreservedStock(reservations.getOrThrow()[product.id] ?: 0L)
+            require(candidate.filter {it.product.id==product.id}.fold(0L) {sum,line ->Math.addExact(sum,line.baseQuantity)}<=available) {"Not enough available stock for this quantity."}
+            if(changeLines(candidate)) search=""
+        } catch(failure:Exception) {error=failure.message ?: "This barcode could not be added."}
     }
+    val scanner=rememberProductBarcodeScanner(decoded={code ->search=code;addBarcode(code)},notice={notice=it},error={error=it})
     val held = remember(revision, heldOpen) { runCatching { storeResult.getOrThrow().heldSales() } }
     if (completed != null) {
         val sale = requireNotNull(completed)
@@ -192,9 +197,25 @@ fun AndroidSellScreen(
                         enabled = !busy, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = { if (enabled) addBarcode() }))
                     if (search.isNotBlank()) NeutralButton("Add matching barcode", { addBarcode() }, enabled = enabled)
-                    val visible = products.filter { it.matchesCatalogueSearch(search) || units.any { u -> u.productId == it.id && u.barcode == search.trim() } }
+                    NeutralButton(if(scanner.first) "Reading barcode…" else "Scan product barcode",scanner.second,Modifier.fillMaxWidth(),enabled=enabled && !scanner.first)
+                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                        listOf("all" to "All items","favourites" to "Favourites","frequent" to "Frequent items").forEach {(mode,label) ->FilterChip(catalogueMode==mode,{catalogueMode=mode},label={Text(label)})}
+                        Box {
+                            NeutralButton(category ?: "All categories",{categoryMenu=true})
+                            DropdownMenu(categoryMenu,{categoryMenu=false}) {
+                                DropdownMenuItem({Text("All categories")},{category=null;categoryMenu=false})
+                                products.mapNotNull {it.category}.distinct().sorted().forEach {value ->DropdownMenuItem({Text(value)},{category=value;categoryMenu=false})}
+                            }
+                        }
+                    }
+                    if(catalogueMode=="frequent") {
+                        Text("Ranked by receipts with goods retained in the last 30 shop days.",style=MaterialTheme.typography.bodySmall)
+                        OperationsLoadState(frequent,"frequent items",{frequentRevision++})
+                    }
+                    if(search.isNotBlank() || catalogueMode!="all" || category!=null) TextButton({search="";catalogueMode="all";category=null}) {Text("Clear search and filters")}
+                    val visible=filterSellCatalogue(products,units,search,catalogueMode,category,frequent?.getOrNull().orEmpty())
                     LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (visible.isEmpty()) item { EmptyState("No matching items", "Try another name or add goods under Stock.") }
+                        if (visible.isEmpty() && (catalogueMode!="frequent" || frequent?.isSuccess==true)) item { EmptyState("No matching items", "Try another name, clear filters or add goods under Stock.") }
                         items(visible, key = { it.id }) { product ->
                             Surface(shape = MaterialTheme.shapes.medium, tonalElevation = 1.dp) {
                                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
