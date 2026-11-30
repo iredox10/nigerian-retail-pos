@@ -24,7 +24,7 @@ import kotlinx.coroutines.withContext
 fun AndroidMinimumPricesScreen(repo:PosRepository,tenantId:String,onChanged:()->Unit) {
     var revision by remember(tenantId) {mutableIntStateOf(0)}
     var search by remember(tenantId) {mutableStateOf("")}
-    var editing by remember(tenantId) {mutableStateOf<CartLine?>(null)}
+    var editing by remember(tenantId) {mutableStateOf<AndroidMinimumPriceEdit?>(null)}
     var historyFor by remember(tenantId) {mutableStateOf<MinimumPricePolicy?>(null)}
     var message by remember(tenantId) {mutableStateOf<String?>(null)}
     val loadState=operationsLoad(repo,tenantId,revision) {Triple(repo.minimumPricePolicies(tenantId),repo.products(tenantId,true),repo.sellingUnits(tenantId,includeArchived=true))}
@@ -54,7 +54,7 @@ fun AndroidMinimumPricesScreen(repo:PosRepository,tenantId:String,onChanged:()->
                     LabelValueRow("Minimum per ${line.sellingUnit}",policy?.terms?.minimumUnitPriceMinor?.let(::money) ?: "Not set",emphasized=true)
                     if(line.sellingUnitId!=null) policies.singleOrNull {it.terms.key==line.product.id}?.terms?.minimumUnitPriceMinor?.let {base ->Text("Base minimum also applies: ${money(base)} / ${line.product.unit}",style=MaterialTheme.typography.bodySmall)}
                     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                        NeutralButton("Set minimum",{editing=line;message=null},modifier=Modifier.heightIn(min=48.dp))
+                        NeutralButton("Set minimum",{editing=AndroidMinimumPriceEdit(line,policy);message=null},modifier=Modifier.heightIn(min=48.dp))
                         if(policy!=null) NeutralButton("History",{historyFor=policy},modifier=Modifier.heightIn(min=48.dp))
                     }
                 }}
@@ -69,9 +69,8 @@ fun AndroidMinimumPricesScreen(repo:PosRepository,tenantId:String,onChanged:()->
             }}}
         }
     }
-    editing?.let {line ->
-        val policy=policies.singleOrNull {it.terms.key==line.key}
-        MinimumPriceEditor(repo,tenantId,line,policy,{editing=null}) {
+    editing?.let {baseline ->
+        MinimumPriceEditor(repo,tenantId,baseline,{editing=null}) {
             editing=null;revision++;message="Minimum-price policy saved. Completed sales remain unchanged.";onChanged()
         }
     }
@@ -91,7 +90,9 @@ fun AndroidMinimumPricesScreen(repo:PosRepository,tenantId:String,onChanged:()->
 }
 
 @Composable
-private fun MinimumPriceEditor(repo:PosRepository,tenantId:String,line:CartLine,policy:MinimumPricePolicy?,dismiss:()->Unit,saved:()->Unit) {
+private fun MinimumPriceEditor(repo:PosRepository,tenantId:String,baseline:AndroidMinimumPriceEdit,dismiss:()->Unit,saved:()->Unit) {
+    val line=baseline.line
+    val policy=baseline.policy
     var amount by remember(line.key,policy?.version) {mutableStateOf(policy?.terms?.minimumUnitPriceMinor?.let {BigDecimal.valueOf(it,2).toPlainString()}.orEmpty())}
     var reason by remember {mutableStateOf("")}
     var error by remember {mutableStateOf<String?>(null)}
@@ -103,10 +104,7 @@ private fun MinimumPriceEditor(repo:PosRepository,tenantId:String,line:CartLine,
         require(reason.trim().length in 3..250) {"Explain the change in 3–250 characters."}
         require(policy!=null || parsed!=null) {"Enter a minimum before saving."}
         if(!reviewed) reviewed=true else {
-            withContext(Dispatchers.IO) {synchronized(repo) {
-                requirePricingLines(repo,tenantId,listOf(line))
-                repo.saveMinimumPrice(tenantId,line.product.id,line.sellingUnitId,parsed,policy?.version ?: 0,reason.trim(),operation)
-            }}
+            withContext(Dispatchers.IO) {repo.saveAndroidMinimumPrice(tenantId,baseline,parsed,reason.trim(),operation)}
             saved()
         }
     }) {

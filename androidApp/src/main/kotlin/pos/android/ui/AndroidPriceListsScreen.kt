@@ -68,11 +68,13 @@ fun AndroidPriceListsScreen(repo:PosRepository,tenantId:String,onChanged:()->Uni
 }
 
 @Composable
-private fun PriceListEditor(repo:PosRepository,tenantId:String,existing:PriceList?,onDismiss:()->Unit,onSaved:(PriceList)->Unit) {
+private fun PriceListEditor(repo:PosRepository,tenantId:String,initial:PriceList?,onDismiss:()->Unit,onSaved:(PriceList)->Unit) {
+    val existing=remember {initial}
     var reload by remember {mutableIntStateOf(0)}
     val loadState=operationsLoad(repo,tenantId,reload) {Triple(repo.products(tenantId,true),repo.sellingUnits(tenantId,includeArchived=true),repo.customers(tenantId))}
     val loaded=loadState ?: Result.failure(IllegalStateException("Wait for local goods to load."))
-    val catalogue=remember(reload,loaded.isSuccess) {loaded.getOrNull()}
+    var catalogue by remember(reload) {mutableStateOf<Triple<List<Product>,List<SellingUnit>,List<Customer>>?>(null)}
+    LaunchedEffect(reload,loadState) {if(catalogue==null && loadState?.isSuccess==true)catalogue=loadState.getOrThrow()}
     val goods=catalogue?.first.orEmpty()
     val units=catalogue?.second.orEmpty()
     val customers=catalogue?.third.orEmpty()
@@ -103,6 +105,7 @@ private fun PriceListEditor(repo:PosRepository,tenantId:String,existing:PriceLis
     var reviewed by remember(name,kind,customerId,archived,tiers.toList(),reason,reload) {mutableStateOf(false)}
     OperationsDialog(if(existing==null) "New price list" else "Edit price list",onDismiss,if(reviewed) "Save price list" else "Review price list",action={
         loaded.getOrThrow()
+        requireNotNull(catalogue) {"Wait for local goods to load."}
         val details=PriceListDetails(name.trim(),kind,if(kind==PriceListKind.CUSTOMER) customerId else null,tiers.toList(),archived)
         require(reason.trim().length in 3..250) {"Explain this revision in 3–250 characters."}
         if(!reviewed) reviewed=true else {

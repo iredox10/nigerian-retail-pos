@@ -11,6 +11,22 @@ import pos.data.*
 import pos.domain.*
 import pos.ui.components.*
 
+/** Captured when opening the editor, including an explicitly absent first policy. */
+internal data class AndroidMinimumPriceEdit(val line:CartLine,val policy:MinimumPricePolicy?)
+
+internal fun PosRepository.saveAndroidMinimumPrice(tenantId:String,baseline:AndroidMinimumPriceEdit,amount:Long?,reason:String,operationId:String):MinimumPricePolicy=synchronized(this) {
+    requirePricingLines(this,tenantId,listOf(baseline.line))
+    saveMinimumPrice(tenantId,baseline.line.product.id,baseline.line.sellingUnitId,amount,baseline.policy?.version ?: 0,reason,operationId)
+}
+
+/** A failed/background reload cannot replace an already displayed review. Only a new explicit key can. */
+@Composable
+private fun <T> frozenPricingLoad(key:Any?,loaded:Result<T>?):T? {
+    var frozen by remember(key) {mutableStateOf<T?>(null)}
+    LaunchedEffect(key,loaded) {if(frozen==null && loaded?.isSuccess==true)frozen=loaded.getOrThrow()}
+    return frozen
+}
+
 /** Only price/unit identity is frozen; another local sale may change available stock. */
 internal fun requirePricingUnits(repo: PosRepository, tenantId: String, products: List<Product>, units: List<SellingUnit>, selected: List<Pair<String, String?>>) {
     val freshProducts=repo.products(tenantId,true).associateBy {it.id}
@@ -60,9 +76,13 @@ internal fun AndroidPriceListSelectionDialog(repo:PosRepository,tenantId:String,
     var revision by remember {mutableIntStateOf(0)}
     val lists=operationsLoad(repo,tenantId,customerId to revision) {repo.checkoutPriceLists(tenantId,customerId)}
     val quote=operationsLoad(repo,tenantId,Triple(selected,lines,customerId) to revision) {selected?.let {repo.quotePriceList(tenantId,it,lines,customerId)}.orEmpty()}
+    val shownLists=frozenPricingLoad(customerId to revision,lists)
+    val shownQuote=frozenPricingLoad(Triple(selected,lines,customerId) to revision,quote)
     OperationsDialog("Review price-list prices",dismiss,"Apply reviewed prices",action={
-        val wanted=requireNotNull(quote).getOrThrow()
+        val wanted=requireNotNull(shownQuote) {"Wait for reviewed prices to load."}
         require(wanted.isNotEmpty()) {"Choose a list with qualifying quantity prices."}
+        val chosen=requireNotNull(shownLists?.singleOrNull {it.id==selected}) {"Reload and choose a price list."}
+        require(wanted.all {it.listId==chosen.id && it.listVersion==chosen.version}) {"Price list changed. Reload and review it again."}
         val fresh=withContext(Dispatchers.IO) {synchronized(repo) {
             requirePricingLines(repo,tenantId,lines)
             repo.quotePriceList(tenantId,requireNotNull(selected),lines,customerId).also {require(it==wanted) {"Price list changed. Reload and review these prices again."}}
@@ -72,16 +92,17 @@ internal fun AndroidPriceListSelectionDialog(repo:PosRepository,tenantId:String,
         Text("Apply only the qualifying prices shown below. This replaces existing item discounts on these lines and removes the basket discount for another review.")
         if(customerId==null) Text("Choose a customer for this sale to see their customer-specific lists.")
         OperationsLoadState(lists,"price lists",{selected=null;revision++})
-        lists?.getOrNull().orEmpty().forEach {list ->FilterChip(selected==list.id,{selected=list.id},label={Text("${list.details.name} · ${list.details.kind.label} · v${list.version}")})}
-        if(lists?.getOrNull()?.isEmpty()==true)Text("No active matching lists. Add price lists under More.")
+        TextButton({selected=null;revision++}) {Text("Reload lists and reset review")}
+        shownLists.orEmpty().forEach {list ->FilterChip(selected==list.id,{selected=list.id},label={Text("${list.details.name} · ${list.details.kind.label} · v${list.version}")})}
+        if(shownLists?.isEmpty()==true)Text("No active matching lists. Add price lists under More.")
         OperationsLoadState(quote,"reviewed prices",{revision++})
-        quote?.getOrNull().orEmpty().forEach {value ->
+        shownQuote.orEmpty().forEach {value ->
             val line=lines.single {it.key==value.lineKey}
             Text("${line.product.name} · ${line.quantityLabel} ${line.sellingUnit}",style=MaterialTheme.typography.titleMedium)
             LabelValueRow("Price per ${line.sellingUnit}","${money(value.catalogueUnitPriceMinor)} → ${money(value.unitPriceMinor)}")
             Text("Qualifies from ${value.tier.minimumLabel} ${line.sellingUnit}")
         }
-        if(selected!=null && quote?.getOrNull()?.isEmpty()==true)Text("No sale lines qualify for this list's quantity prices.")
+        if(selected!=null && shownQuote?.isEmpty()==true)Text("No sale lines qualify for this list's quantity prices.")
     }
 }
 
@@ -90,7 +111,8 @@ internal fun AndroidPromotionSelectionDialog(repo:PosRepository,tenantId:String,
     var selected by remember {mutableStateOf<String?>(null)}
     var revision by remember {mutableIntStateOf(0)}
     val offers=operationsLoad(repo,tenantId,line to revision) {repo.quotePromotions(tenantId,listOf(line))}
-    val wanted=offers?.getOrNull()?.singleOrNull {it.promotion.id==selected}
+    val shownOffers=frozenPricingLoad(line to revision,offers)
+    val wanted=shownOffers?.singleOrNull {it.promotion.id==selected}
     OperationsDialog("Choose promotion",dismiss,"Apply reviewed promotion",action={
         require(!hasBasketDiscount) {"Remove the basket discount before applying a promotion."}
         val reviewed=requireNotNull(wanted) {"Choose a qualifying promotion."}
@@ -106,8 +128,9 @@ internal fun AndroidPromotionSelectionDialog(repo:PosRepository,tenantId:String,
         Text("Local rules use this device's date in Africa/Lagos (WAT). A promotion is never applied automatically.")
         if(hasBasketDiscount)InlineNotice("Basket discount applied","Remove it before applying a promotion. Promotions do not stack with basket discounts.",NoticeTone.Warning)
         OperationsLoadState(offers,"promotions",{selected=null;revision++})
-        offers?.getOrNull().orEmpty().forEach {offer ->FilterChip(selected==offer.promotion.id,{selected=offer.promotion.id},label={Text(offer.promotion.terms.name)})}
-        if(offers?.getOrNull()?.isEmpty()==true)Text("No promotion qualifies for this item and quantity today.")
+        TextButton({selected=null;revision++}) {Text("Reload promotions and reset review")}
+        shownOffers.orEmpty().forEach {offer ->FilterChip(selected==offer.promotion.id,{selected=offer.promotion.id},label={Text(offer.promotion.terms.name)})}
+        if(shownOffers?.isEmpty()==true)Text("No promotion qualifies for this item and quantity today.")
         wanted?.let {offer ->
             LabelValueRow("Normal price per ${line.sellingUnit}",money(offer.discount.cataloguePriceMinor))
             LabelValueRow("Customer pays per ${line.sellingUnit}",money(offer.discount.cataloguePriceMinor-offer.discount.amountMinor),emphasized=true)

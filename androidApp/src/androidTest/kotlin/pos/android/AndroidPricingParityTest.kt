@@ -81,6 +81,19 @@ class AndroidPricingParityTest {
         assertEquals(unchanged,repo.exportTenantSnapshot(shop))
         assertTrue(repo.sales(shop).isEmpty())
         assertEquals(5L,repo.products(shop).single().exactStockScaled)
+        // An open Android editor must retain version zero even if its first policy arrives remotely.
+        val initialMinimum=AndroidMinimumPriceEdit(line.copy(quantity=1),null)
+        val remoteMinimum=repo.saveMinimumPrice(shop,item.id,null,800,0,"Minimum changed elsewhere","remote-minimum")
+        val remoteSnapshot=repo.exportTenantSnapshot(shop)
+        assertThrows(IllegalArgumentException::class.java) {repo.saveAndroidMinimumPrice(shop,initialMinimum,850,"Old reviewed first policy","old-minimum-review")}
+        assertEquals(remoteSnapshot,repo.exportTenantSnapshot(shop))
+        // Existing-policy edits also keep their captured revision after a remote replacement.
+        val existingMinimum=AndroidMinimumPriceEdit(line.copy(quantity=1),remoteMinimum)
+        repo.saveMinimumPrice(shop,item.id,null,700,remoteMinimum.version,"Newer remote minimum","newer-minimum")
+        val newerSnapshot=repo.exportTenantSnapshot(shop)
+        assertThrows(IllegalArgumentException::class.java) {repo.saveAndroidMinimumPrice(shop,existingMinimum,750,"Reviewed before remote edit","stale-existing-minimum")}
+        assertEquals(newerSnapshot,repo.exportTenantSnapshot(shop))
+
     }
 
     @Test fun measuredPromotionNeverStacksAndArchiveRestoreKeepsSavedRevisionAndUsage()=fixture {repo,shop ->

@@ -128,12 +128,13 @@ fun AndroidPromotionsScreen(repo: PosRepository, tenantId: String, onChanged: ()
 private fun PromotionEditor(
     repo: PosRepository,
     tenantId: String,
-    existing: Promotion?,
+    initial: Promotion?,
     initialProducts: List<Product>,
     initialUnits: List<SellingUnit>,
     dismiss: () -> Unit,
     onSaved: (Promotion) -> Unit,
 ) {
+    val existing=remember {initial}
     val products=remember {initialProducts}
     val units=remember {initialUnits}
     val terms = existing?.terms
