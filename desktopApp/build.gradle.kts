@@ -19,12 +19,17 @@ kotlin {
     }
 }
 compose.desktop { application { mainClass = if(project.hasProperty("preview")) "pos.PreviewKt" else "pos.MainKt"; nativeDistributions {
-    targetFormats(TargetFormat.Msi,TargetFormat.Exe,TargetFormat.Deb)
+    targetFormats(TargetFormat.Msi,TargetFormat.Exe,TargetFormat.Deb,TargetFormat.Rpm,TargetFormat.Dmg)
     packageName = "RetailPOS"
     packageVersion = "0.1.0"
     description = "Offline-first Nigerian retail point of sale"
     vendor = "Retail POS"
     modules("java.sql", "jdk.unsupported")
+    macOS {
+        bundleID = "ng.retailpos.desktop"
+        // Apple package versions require a non-zero major version.
+        packageVersion = "1.0.0"
+    }
     windows {
         perUserInstall = true
         dirChooser = true
