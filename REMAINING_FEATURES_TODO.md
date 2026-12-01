@@ -4,7 +4,7 @@ Requested 27 November 2026. This is the active full-scope checklist, superseding
 
 ## 1. Android everyday workflow parity
 
-30 November continuation: bounded Android parity source workflows below are implemented with native repository/platform evidence. Source `a5ff8b1` passed 99 native cases per API 30/32/35 (297 executions, zero failures/skips) in run 46450699020, plus 19 Android JVM, 159 selected desktop output and 31 Python helper cases locally. The actual offline receipt/photo/tablet review retained 20 rendered captures. Those results do not complete the expanded 43-screen workflow acceptance: its first attempt stopped before workflow UI on a stock-fixture assertion; the corrected follow-up run 46455937746 and later final-source validation remain pending. See [ANDROID_PARITY_DELIVERY.md](ANDROID_PARITY_DELIVERY.md), [ANDROID_FEATURE_PARITY.md](ANDROID_FEATURE_PARITY.md) and [BUILD_STATUS.md](BUILD_STATUS.md). Checked rows describe source completion and bounded native evidence; shared-core, physical, picker, accessibility and merchant acceptance remain separate.
+1 December checkpoint: bounded Android parity workflows below are implemented and the [final matrix 46618386873](https://github.com/iredox10/nigerian-retail-pos/actions/runs/46618386873) passed all three jobs. Source `ef78ea5` passed 99 native cases per API 30/32/35 (297 executions, zero failures/ignored/assumptions), the 43-screen workflow walkthrough with five reviewed writes and real practice cleanup, and the 20-screen receipt/photo/tablet walkthrough: 63 actual offline captures. Local checks recorded 19 Android JVM, 159 selected desktop output and 32 Python helper cases with no failures/errors/skips. Checked rows describe implemented workflows and bounded evidence; physical, picker, accessibility, merchant research and broader shared-core features remain separate. See [ANDROID_PARITY_DELIVERY.md](ANDROID_PARITY_DELIVERY.md), [ANDROID_FEATURE_PARITY.md](ANDROID_FEATURE_PARITY.md) and [BUILD_STATUS.md](BUILD_STATUS.md).
 
 - [x] Reviewed CSV product import, template, bounded UTF-8 reading, row errors, duplicate checks and atomic application.
 - [x] Reviewed existing-catalogue CSV update/repricing with version checks and preserved history.
@@ -52,7 +52,7 @@ Requested 27 November 2026. This is the active full-scope checklist, superseding
 - [x] Camera barcode preview decoding with explicit cancellation/unavailable states and code-text preservation.
 - [x] Barcode/price label PNG output and native print requests.
 - [x] Reviewed owner-money, purchase-order/delivery, stock-receipt/movement, low-stock and payment-assignment/correction CSV exports.
-- [ ] Complete expanded 43-screen workflow acceptance on final source and retain actual passing captures/reports; current corrected rerun is pending.
+- [x] Complete expanded 43-screen workflow acceptance and retain actual passing captures/reports, including all five reviewed writes and practice entry/exit/cache cleanup.
 - [ ] Complete real system-picker/camera consent/export cancellation journeys, physical peripherals and physical-phone upgrade acceptance.
 - [ ] Complete merchant first-glance/task research; no merchant usability result is claimed.
 
