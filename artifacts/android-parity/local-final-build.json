@@ -1,0 +1,46 @@
+{
+  "recordedAtUtc": "2026-12-01T09:55:08.809442+00:00",
+  "applicationSourceCommit": "437e7ab111def55e4a521e980f6fd8db670ef73f",
+  "workflowDriverCommit": "ef78ea5106314484a0d2d00a720d75a327d30211",
+  "checks": {
+    "androidJvm": {
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "newestReportAtUtc": "2026-11-30T16:13:59.648652+00:00"
+    },
+    "desktopOutput": {
+      "tests": 159,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "newestReportAtUtc": "2026-11-30T15:27:05.791354+00:00"
+    },
+    "pythonHelpers": {
+      "tests": 32,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "lastRun": "1 December 2026, after ef78ea5 driver correction"
+    }
+  },
+  "apks": [
+    {
+      "file": "androidApp/build/outputs/apk/debug/androidApp-debug.apk",
+      "bytes": 62461583,
+      "sha256": "c7ace5c5d231b137daedf3befa86aefd166f9ba34abe7e6dc61fdedc040507e4"
+    },
+    {
+      "file": "androidApp/build/outputs/apk/acceptance/androidApp-acceptance.apk",
+      "bytes": 50195054,
+      "sha256": "15e653373fc81c7dc21f0b0becd1264f937a9c9eecbd24c8c6073a843021d9dc"
+    },
+    {
+      "file": "androidApp/build/outputs/apk/androidTest/acceptance/androidApp-acceptance-androidTest.apk",
+      "bytes": 1446964,
+      "sha256": "6f95be17cfb73c9e43119c22eb8b58422c39e51cd054a13287ec718ff8910109"
+    }
+  ],
+  "physicalDeviceAcceptance": false
+}
