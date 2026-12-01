@@ -14,3 +14,6 @@ artifacts/cloud-verification/database-info.json
 
 artifacts/cloud-acceptance/*.log
 artifacts/cloud-acceptance/*-ui.xml
+
+# Installers and packaged application copies.
+dist/

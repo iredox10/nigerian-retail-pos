@@ -1,0 +1,89 @@
+name: Cross-platform desktop packages
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/remaining-features-20261127]
+    paths: ['.github/workflows/cross-platform-packages.yml', 'scripts/collect_packages.py']
+permissions:
+  contents: read
+jobs:
+  desktop:
+    name: Package ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x64
+            runner: ubuntu-24.04
+            tasks: ':desktopApp:packageDeb :desktopApp:packageRpm'
+            patterns: 'desktopApp/build/compose/binaries/main/deb/*.deb desktopApp/build/compose/binaries/main/rpm/*.rpm'
+          - platform: windows-x64
+            runner: windows-2022
+            tasks: ':desktopApp:packageMsi :desktopApp:packageExe'
+            patterns: 'desktopApp/build/compose/binaries/main/msi/*.msi desktopApp/build/compose/binaries/main/exe/*.exe'
+          - platform: macos-x64
+            runner: macos-15-intel
+            tasks: ':desktopApp:packageDmg'
+            patterns: 'desktopApp/build/compose/binaries/main/dmg/*.dmg'
+          - platform: macos-arm64
+            runner: macos-15
+            tasks: ':desktopApp:packageDmg'
+            patterns: 'desktopApp/build/compose/binaries/main/dmg/*.dmg'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Install Linux package tools
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y rpm
+      - name: Verify shared rules and build native packages
+        if: runner.os != 'Windows'
+        run: >-
+          ./gradlew --no-daemon --console=plain --max-workers=2
+          :shared:jvmTest :cloudProtocol:test :businessCore:test
+          :desktopApp:jvmTest --tests pos.cloud.desktop.DesktopCloudFilesTest
+          ${{ matrix.tasks }}
+      - name: Verify shared rules and build Windows packages
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: >-
+          ./gradlew.bat --no-daemon --console=plain --max-workers=2
+          :shared:jvmTest :cloudProtocol:test :businessCore:test
+          :desktopApp:jvmTest --tests pos.cloud.desktop.DesktopCloudFilesTest
+          ${{ matrix.tasks }}
+      - name: Verify Mac binary architecture
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          binary='desktopApp/build/compose/binaries/main/app/RetailPOS.app/Contents/MacOS/RetailPOS'
+          expected=x86_64
+          if [ '${{ matrix.platform }}' = 'macos-arm64' ]; then expected=arm64; fi
+          test "$(lipo -archs "$binary")" = "$expected"
+      - name: Collect packages and checksums
+        shell: bash
+        run: python scripts/collect_packages.py '${{ matrix.platform }}' '${{ github.sha }}' ${{ matrix.patterns }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: RetailPOS-${{ matrix.platform }}-development
+          path: dist/cross-platform/${{ matrix.platform }}/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: Package-tests-${{ matrix.platform }}
+          path: |
+            shared/build/test-results/
+            cloudProtocol/build/test-results/
+            businessCore/build/test-results/
+            desktopApp/build/test-results/
+            desktopApp/build/compose/logs/
+          if-no-files-found: warn
+          retention-days: 14
