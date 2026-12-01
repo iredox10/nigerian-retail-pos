@@ -39,7 +39,7 @@ To review a particular screen, set `POS_PREVIEW_SCREEN=Stock`, `Money`, `Sales`,
 ./gradlew :desktopApp:createDistributable
 ```
 
-Desktop distributions are built for the host operating system. Build and test the Windows distribution on Windows; the current environment validates Linux/JVM desktop execution.
+Android APK, Windows MSI/EXE, Linux DEB/RPM and separate Intel/Apple Silicon macOS DMG packaging are configured. Native installers build on matching operating systems. See [cross-platform builds and downloads](CROSS_PLATFORM_BUILDS.md) for actual results, local package paths, signing limits and reproducible commands.
 
 ## Android development build
 

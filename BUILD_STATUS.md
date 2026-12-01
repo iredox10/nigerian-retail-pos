@@ -2,6 +2,14 @@
 
 23 November 2026 · Orders, stock holds, promotions and purchasing
 
+## Cross-platform package build — 1 December 2026
+
+[Package matrix 46632806631](https://github.com/iredox10/nigerian-retail-pos/actions/runs/46632806631), source `4b93614`, completed successfully on all four native desktop jobs: Windows x64 MSI/EXE, Linux x64 DEB/RPM, Intel macOS DMG and Apple Silicon macOS DMG. Both Mac launchers passed actual Mach-O architecture checks. Shared domain/protocol/recovery and desktop cloud-file permission checks passed before packaging. These are native OS builds, not renamed archives or a cross-compilation claim.
+
+The current Android development APK, a Fedora-built x64 RPM and a self-contained Linux portable archive also built locally. The RPM's metadata was inspected; the portable archive has its launcher/runtime and no shop database. Bundled Linux runtime modules include desktop, SQL and elliptic-curve cryptography. The package collector rejects missing/empty outputs and records SHA-256/size/source for real files; its missing-package self-check passed without creating a false artifact.
+
+See [all package downloads and rebuild commands](CROSS_PLATFORM_BUILDS.md). Local installable outputs are in `dist/cross-platform/`; reviewed manifests/run metadata are under `artifacts/cross-platform/build-46632806631/`. Mac package version is `1.0.0` to satisfy Apple's non-zero-major requirement; Windows/Linux remain `0.1.0` from the same development source. The Android APK retains the local debug signing identity. Desktop packages lack production signing and Mac notarization. Physical installer/upgrade, Gatekeeper/SmartScreen and peripheral acceptance were not performed; no merchant installation or data removal was done.
+
 ## Completed Android desktop-workflow parity acceptance — 1 December 2026
 
 [Final matrix 46618386873](https://github.com/iredox10/nigerian-retail-pos/actions/runs/46618386873), source `ef78ea5`, completed **all three jobs successfully**. Application/QA-fixture code is unchanged from `437e7ab`; the final driver correction locates offscreen practice goods through the observed vertical list. Each API 30, 32 and 35 passed **99 native cases with zero failures, ignored cases or assumptions**: **297 native executions**. Actual [API 30](artifacts/android-parity/matrix-46618386873-api-30/native-results.json), [API 32](artifacts/android-parity/matrix-46618386873-api-32/native-results.json), [API 35](artifacts/android-parity/matrix-46618386873-api-35/native-results.json) and [complete CI status](artifacts/android-parity/matrix-46618386873-status.json) are retained.

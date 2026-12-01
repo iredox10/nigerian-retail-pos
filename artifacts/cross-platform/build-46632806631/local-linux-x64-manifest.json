@@ -1,0 +1,19 @@
+{
+  "platform": "linux-x64",
+  "sourceCommit": "4b936146b67f3f5c1b10beeb2612d7c1d1ba1067",
+  "productionSigned": false,
+  "signing": "no production code signing or notarization",
+  "physicalInstallationTested": false,
+  "packages": [
+    {
+      "file": "retailpos-0.1.0-1.x86_64.rpm",
+      "bytes": 79595274,
+      "sha256": "8846dec112fe74df6d6b9fde3acc1ec685a867e5648014d2c71fe25a7bad0633"
+    },
+    {
+      "file": "RetailPOS-0.1.0-linux-x64.tar.gz",
+      "bytes": 89258280,
+      "sha256": "b1b19ec97982b866864fffb0ca419de7d1d792e8c15526cd35d22f606fd9b96b"
+    }
+  ]
+}

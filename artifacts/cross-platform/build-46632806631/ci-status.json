@@ -1,0 +1,468 @@
+{
+  "conclusion": "success",
+  "databaseId": 46632806631,
+  "headSha": "4b936146b67f3f5c1b10beeb2612d7c1d1ba1067",
+  "jobs": [
+    {
+      "completedAt": "2026-12-01T11:08:35Z",
+      "conclusion": "success",
+      "databaseId": 142591467217,
+      "name": "Package windows-x64",
+      "startedAt": "2026-12-01T11:04:06Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-01T11:04:08Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-01T11:04:07Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:04:18Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v7",
+          "number": 2,
+          "startedAt": "2026-12-01T11:04:08Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:04:21Z",
+          "conclusion": "success",
+          "name": "Run actions/setup-java@v6",
+          "number": 3,
+          "startedAt": "2026-12-01T11:04:18Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:04:21Z",
+          "conclusion": "skipped",
+          "name": "Install Linux package tools",
+          "number": 4,
+          "startedAt": "2026-12-01T11:04:21Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:04:21Z",
+          "conclusion": "skipped",
+          "name": "Verify shared rules and build native packages",
+          "number": 5,
+          "startedAt": "2026-12-01T11:04:21Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:08:19Z",
+          "conclusion": "success",
+          "name": "Verify shared rules and build Windows packages",
+          "number": 6,
+          "startedAt": "2026-12-01T11:04:21Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:08:19Z",
+          "conclusion": "skipped",
+          "name": "Verify Mac binary architecture",
+          "number": 7,
+          "startedAt": "2026-12-01T11:08:19Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:08:20Z",
+          "conclusion": "success",
+          "name": "Collect packages and checksums",
+          "number": 8,
+          "startedAt": "2026-12-01T11:08:19Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:08:25Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@v7",
+          "number": 9,
+          "startedAt": "2026-12-01T11:08:20Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:08:26Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@v7",
+          "number": 10,
+          "startedAt": "2026-12-01T11:08:25Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:08:33Z",
+          "conclusion": "success",
+          "name": "Post Run actions/setup-java@v6",
+          "number": 19,
+          "startedAt": "2026-12-01T11:08:26Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:08:34Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v7",
+          "number": 20,
+          "startedAt": "2026-12-01T11:08:33Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:08:34Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 21,
+          "startedAt": "2026-12-01T11:08:34Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/iredox10/nigerian-retail-pos/actions/runs/46632806631/job/142591467217"
+    },
+    {
+      "completedAt": "2026-12-01T11:08:06Z",
+      "conclusion": "success",
+      "databaseId": 142591467639,
+      "name": "Package linux-x64",
+      "startedAt": "2026-12-01T11:04:07Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-01T11:04:10Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-01T11:04:07Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:04:17Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v7",
+          "number": 2,
+          "startedAt": "2026-12-01T11:04:10Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:04:18Z",
+          "conclusion": "success",
+          "name": "Run actions/setup-java@v6",
+          "number": 3,
+          "startedAt": "2026-12-01T11:04:17Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:04:32Z",
+          "conclusion": "success",
+          "name": "Install Linux package tools",
+          "number": 4,
+          "startedAt": "2026-12-01T11:04:18Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:07:54Z",
+          "conclusion": "success",
+          "name": "Verify shared rules and build native packages",
+          "number": 5,
+          "startedAt": "2026-12-01T11:04:32Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:07:54Z",
+          "conclusion": "skipped",
+          "name": "Verify shared rules and build Windows packages",
+          "number": 6,
+          "startedAt": "2026-12-01T11:07:54Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:07:54Z",
+          "conclusion": "skipped",
+          "name": "Verify Mac binary architecture",
+          "number": 7,
+          "startedAt": "2026-12-01T11:07:54Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:07:54Z",
+          "conclusion": "success",
+          "name": "Collect packages and checksums",
+          "number": 8,
+          "startedAt": "2026-12-01T11:07:54Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:07:59Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@v7",
+          "number": 9,
+          "startedAt": "2026-12-01T11:07:54Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:08:00Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@v7",
+          "number": 10,
+          "startedAt": "2026-12-01T11:07:59Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:08:05Z",
+          "conclusion": "success",
+          "name": "Post Run actions/setup-java@v6",
+          "number": 19,
+          "startedAt": "2026-12-01T11:08:00Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:08:05Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v7",
+          "number": 20,
+          "startedAt": "2026-12-01T11:08:05Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:08:05Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 21,
+          "startedAt": "2026-12-01T11:08:05Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/iredox10/nigerian-retail-pos/actions/runs/46632806631/job/142591467639"
+    },
+    {
+      "completedAt": "2026-12-01T11:17:13Z",
+      "conclusion": "success",
+      "databaseId": 142591467651,
+      "name": "Package macos-x64",
+      "startedAt": "2026-12-01T11:04:08Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-01T11:04:12Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-01T11:04:09Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:04:20Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v7",
+          "number": 2,
+          "startedAt": "2026-12-01T11:04:12Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:04:22Z",
+          "conclusion": "success",
+          "name": "Run actions/setup-java@v6",
+          "number": 3,
+          "startedAt": "2026-12-01T11:04:20Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:04:22Z",
+          "conclusion": "skipped",
+          "name": "Install Linux package tools",
+          "number": 4,
+          "startedAt": "2026-12-01T11:04:22Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:15:54Z",
+          "conclusion": "success",
+          "name": "Verify shared rules and build native packages",
+          "number": 5,
+          "startedAt": "2026-12-01T11:04:22Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:15:54Z",
+          "conclusion": "skipped",
+          "name": "Verify shared rules and build Windows packages",
+          "number": 6,
+          "startedAt": "2026-12-01T11:15:54Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:15:58Z",
+          "conclusion": "success",
+          "name": "Verify Mac binary architecture",
+          "number": 7,
+          "startedAt": "2026-12-01T11:15:54Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:16:00Z",
+          "conclusion": "success",
+          "name": "Collect packages and checksums",
+          "number": 8,
+          "startedAt": "2026-12-01T11:15:58Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:16:09Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@v7",
+          "number": 9,
+          "startedAt": "2026-12-01T11:16:00Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:16:11Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@v7",
+          "number": 10,
+          "startedAt": "2026-12-01T11:16:09Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:17:07Z",
+          "conclusion": "success",
+          "name": "Post Run actions/setup-java@v6",
+          "number": 19,
+          "startedAt": "2026-12-01T11:16:11Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:17:09Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v7",
+          "number": 20,
+          "startedAt": "2026-12-01T11:17:07Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:17:11Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 21,
+          "startedAt": "2026-12-01T11:17:09Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/iredox10/nigerian-retail-pos/actions/runs/46632806631/job/142591467651"
+    },
+    {
+      "completedAt": "2026-12-01T11:09:40Z",
+      "conclusion": "success",
+      "databaseId": 142591467656,
+      "name": "Package macos-arm64",
+      "startedAt": "2026-12-01T11:04:09Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-01T11:04:12Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-01T11:04:10Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:04:17Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v7",
+          "number": 2,
+          "startedAt": "2026-12-01T11:04:12Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:04:23Z",
+          "conclusion": "success",
+          "name": "Run actions/setup-java@v6",
+          "number": 3,
+          "startedAt": "2026-12-01T11:04:17Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:04:23Z",
+          "conclusion": "skipped",
+          "name": "Install Linux package tools",
+          "number": 4,
+          "startedAt": "2026-12-01T11:04:23Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:08:58Z",
+          "conclusion": "success",
+          "name": "Verify shared rules and build native packages",
+          "number": 5,
+          "startedAt": "2026-12-01T11:04:23Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:08:58Z",
+          "conclusion": "skipped",
+          "name": "Verify shared rules and build Windows packages",
+          "number": 6,
+          "startedAt": "2026-12-01T11:08:58Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:08:59Z",
+          "conclusion": "success",
+          "name": "Verify Mac binary architecture",
+          "number": 7,
+          "startedAt": "2026-12-01T11:08:58Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:09:00Z",
+          "conclusion": "success",
+          "name": "Collect packages and checksums",
+          "number": 8,
+          "startedAt": "2026-12-01T11:08:59Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:09:06Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@v7",
+          "number": 9,
+          "startedAt": "2026-12-01T11:09:00Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:09:08Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@v7",
+          "number": 10,
+          "startedAt": "2026-12-01T11:09:06Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:09:36Z",
+          "conclusion": "success",
+          "name": "Post Run actions/setup-java@v6",
+          "number": 19,
+          "startedAt": "2026-12-01T11:09:08Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:09:37Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v7",
+          "number": 20,
+          "startedAt": "2026-12-01T11:09:36Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-01T11:09:38Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 21,
+          "startedAt": "2026-12-01T11:09:37Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/iredox10/nigerian-retail-pos/actions/runs/46632806631/job/142591467656"
+    }
+  ],
+  "status": "completed"
+}

@@ -1,0 +1,19 @@
+{
+  "platform": "windows-x64",
+  "sourceCommit": "4b936146b67f3f5c1b10beeb2612d7c1d1ba1067",
+  "productionSigned": false,
+  "signing": "no production code signing or notarization",
+  "physicalInstallationTested": false,
+  "packages": [
+    {
+      "file": "RetailPOS-0.1.0.msi",
+      "bytes": 83575128,
+      "sha256": "af23d65b1959a8c230b81b172be43730964fd97258b1ee52fc25498929eaca0f"
+    },
+    {
+      "file": "RetailPOS-0.1.0.exe",
+      "bytes": 84242432,
+      "sha256": "05869ec865f34b9c52773b20abf2f2640c612f20d6e614beed54b6cf39cdba47"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "platform": "android",
+  "sourceCommit": "4b936146b67f3f5c1b10beeb2612d7c1d1ba1067",
+  "productionSigned": false,
+  "signing": "local development debug key",
+  "physicalInstallationTested": false,
+  "packages": [
+    {
+      "file": "androidApp-debug.apk",
+      "bytes": 62461583,
+      "sha256": "c7ace5c5d231b137daedf3befa86aefd166f9ba34abe7e6dc61fdedc040507e4"
+    }
+  ]
+}

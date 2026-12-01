@@ -1,0 +1,19 @@
+{
+  "platform": "linux-x64",
+  "sourceCommit": "4b936146b67f3f5c1b10beeb2612d7c1d1ba1067",
+  "productionSigned": false,
+  "signing": "no production code signing or notarization",
+  "physicalInstallationTested": false,
+  "packages": [
+    {
+      "file": "retailpos_0.1.0-1_amd64.deb",
+      "bytes": 79647034,
+      "sha256": "696ef29f34dc52d4bd6848e2135d8a8fb91fb9a1fbc62869404c3b60a206627b"
+    },
+    {
+      "file": "retailpos-0.1.0-1.x86_64.rpm",
+      "bytes": 89151575,
+      "sha256": "34c296ba040c20f56edfc2cc3d7037905820a1283356ff0ce6a91b563a77505c"
+    }
+  ]
+}

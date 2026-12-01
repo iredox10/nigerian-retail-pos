@@ -1,0 +1,14 @@
+{
+  "platform": "macos-arm64",
+  "sourceCommit": "4b936146b67f3f5c1b10beeb2612d7c1d1ba1067",
+  "productionSigned": false,
+  "signing": "no production code signing or notarization",
+  "physicalInstallationTested": false,
+  "packages": [
+    {
+      "file": "RetailPOS-1.0.0.dmg",
+      "bytes": 93931360,
+      "sha256": "13d65bca83a3154a71a1320d00de77f26acae10537e7c453ef5b7730277b92d3"
+    }
+  ]
+}
