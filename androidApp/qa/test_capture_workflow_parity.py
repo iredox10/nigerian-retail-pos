@@ -106,6 +106,13 @@ class WorkflowCaptureSafetyTest(unittest.TestCase):
         _,start,_,end = map(int,scroll_gesture(root,1))
         self.assertEqual(1020,start);self.assertEqual(520,end)
 
+    def test_practice_goods_scroll_excludes_horizontal_filters_in_small_viewport(self):
+        # Vertical bounds from the actual practice-mode failure; the soap is below the fold.
+        root = ET.fromstring('<hierarchy><node class="android.widget.HorizontalScrollView" scrollable="true" bounds="[28,706][692,866]"/><node class="android.view.View" scrollable="true" bounds="[28,811][692,923]"/></hierarchy>')
+        x1,start,x2,end = map(int,scroll_gesture(root,1))
+        self.assertEqual(360,x1);self.assertEqual(x1,x2)
+        self.assertTrue(811 < end < start < 923)
+
     def test_no_scroll_container_never_generates_a_guessed_gesture(self):
         self.assertIsNone(scroll_gesture(ET.fromstring('<hierarchy/>'),1))
 

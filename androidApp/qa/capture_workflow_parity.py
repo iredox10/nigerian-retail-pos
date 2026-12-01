@@ -46,7 +46,8 @@ def field_for_label(root, label):
 
 def scroll_gesture(root, direction):
     viewports = [rect(n) for n in root.iter('node')
-                 if n.attrib.get('scrollable') == 'true' or n.attrib.get('class') == 'android.widget.ScrollView']
+                 if n.attrib.get('class') != 'android.widget.HorizontalScrollView'
+                 and (n.attrib.get('scrollable') == 'true' or n.attrib.get('class') == 'android.widget.ScrollView')]
     viewports = [r for r in viewports if r[2] - r[0] >= 96 and r[3] - r[1] >= 96]
     if not viewports:
         return None
@@ -215,8 +216,8 @@ class WorkflowCapture:
         self.practice_phase = True
         self.wait_for_own_surface()
         self.find(text='Practice—not real shop records')
-        self.find(text='Practice rice')
-        self.find(text='Practice soap')
+        self.find(text='Practice rice', scroll=True)
+        self.find(text='Practice soap', scroll=True)
         sessions = self.call('shell', 'run-as', PACKAGE, 'ls', '-A', 'cache/practice')
         assert sessions and all(re.fullmatch(r'session-[A-Za-z0-9_-]+', name) for name in sessions.splitlines()), 'Expected QA-only temporary practice session directories'
         self.capture('help-practice-sample-goods', 'Practice—not real shop records')
@@ -269,7 +270,7 @@ class WorkflowCapture:
         self.tap_text('Review minimum')
         self.capture('minimum-review', 'Save minimum')
         self.tap_text('Save minimum')
-        self.find(text='Minimum-price policy saved. Completed sales remain unchanged.')
+        self.find(text='Minimum-price policy saved. Completed sales remain unchanged.', scroll=True)
         self.tap_text('History')
         self.capture('minimum-history', 'Minimum-price history')
         self.writes.append('minimumPriceWithHistory')
