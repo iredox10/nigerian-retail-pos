@@ -1,0 +1,233 @@
+{
+  "section": "help",
+  "failureSurface": {
+    "activity": "pos.android.AndroidPracticeActivity",
+    "process": "ng.retailpos.android.acceptance:practice"
+  },
+  "captures": [
+    {
+      "name": "bundles",
+      "section": "bundles",
+      "visibleEvidence": "Bundles",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "bundle-definition-review",
+      "section": "bundles",
+      "visibleEvidence": "Save bundle",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "bundle-definition-history",
+      "section": "bundles",
+      "visibleEvidence": "QA-renamed-soap-pair \u00b7 Revision 2",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "minimums",
+      "section": "minimums",
+      "visibleEvidence": "Minimum selling prices",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "minimum-review",
+      "section": "minimums",
+      "visibleEvidence": "Save minimum",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "minimum-history",
+      "section": "minimums",
+      "visibleEvidence": "Minimum-price history",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "price-lists",
+      "section": "price-lists",
+      "visibleEvidence": "Price lists",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "price-list-editor",
+      "section": "price-lists",
+      "visibleEvidence": "Reason for this revision",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "promotions",
+      "section": "promotions",
+      "visibleEvidence": "Promotions",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "promotion-editor",
+      "section": "promotions",
+      "visibleEvidence": "Promotion name",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "variants",
+      "section": "variants",
+      "visibleEvidence": "Variant matrix",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "variant-saved-rows",
+      "section": "variants",
+      "visibleEvidence": "SKU QA-TS-S \u00b7 \u20a63,000.00 / piece",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "variant-matrix-editor",
+      "section": "variants",
+      "visibleEvidence": "First option values (separate with commas)",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "repacking",
+      "section": "repacking",
+      "visibleEvidence": "Repack goods",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "repacking-reviewed-movements",
+      "section": "repacking",
+      "visibleEvidence": "Save both stock movements",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "repacking-completed-history",
+      "section": "repacking",
+      "visibleEvidence": "Both stock movements saved on this device",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "customers",
+      "section": "customers",
+      "visibleEvidence": "Customers",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "customer-assignment-review",
+      "section": "customers",
+      "visibleEvidence": "Customer debt stays the same",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "customer-saved-assignment",
+      "section": "customers",
+      "visibleEvidence": "Undo assignment",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "money",
+      "section": "money",
+      "visibleEvidence": "Money",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "owner-cash-review",
+      "section": "money",
+      "visibleEvidence": "Cash expected after movement",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "owner-cash-saved-history",
+      "section": "money",
+      "visibleEvidence": "Owner money added",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "owner-money-csv-preview",
+      "section": "money",
+      "visibleEvidence": "Choose document and save CSV",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "suppliers",
+      "section": "suppliers",
+      "visibleEvidence": "Suppliers",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "supplier-receipt-history",
+      "section": "suppliers",
+      "visibleEvidence": "Return goods to supplier",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "quotations",
+      "section": "quotations",
+      "visibleEvidence": "Quotations",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "quotation-revision-history",
+      "section": "quotations",
+      "visibleEvidence": "Quotation issued; no sale or payment recorded",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "sales",
+      "section": "sales",
+      "visibleEvidence": "Sales",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "sale-return-controls",
+      "section": "sales",
+      "visibleEvidence": "Return items",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "help",
+      "section": "help",
+      "visibleEvidence": "Help",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    },
+    {
+      "name": "help-local-steps",
+      "section": "help",
+      "visibleEvidence": "Done",
+      "activity": "pos.android.qa.WorkflowPreviewActivity",
+      "process": "ng.retailpos.android.acceptance:workflowqa"
+    }
+  ],
+  "writes": [
+    "bundleRenameWithRevisionHistory",
+    "minimumPriceWithHistory",
+    "repackingTwoMovementsWithHistory",
+    "customerPaymentAssignmentWithHistory",
+    "ownerContributionWithCashHistory"
+  ]
+}

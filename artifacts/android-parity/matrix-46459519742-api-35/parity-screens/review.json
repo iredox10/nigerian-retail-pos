@@ -1,0 +1,15 @@
+{
+  "device": "emulator-5580",
+  "qaPackage": "ng.retailpos.android.acceptance",
+  "sampleShopOnly": true,
+  "offlineScreensCaptured": 20,
+  "tabletNavigationRendered": true,
+  "receiptDesignPersistedAfterRestart": true,
+  "receiptDesignPdfPreviewCaptured": true,
+  "mainPhotoRotationSaved": true,
+  "galleryPhotoEditedAndRemovedWithHistory": true,
+  "photoFixtureKeptOutOfNormalShop": true,
+  "fullMerchantUsabilityResearch": false,
+  "csvPickerImportJourneyVerified": false,
+  "photoPickerJourneyVerified": false
+}
